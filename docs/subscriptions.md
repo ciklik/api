@@ -103,7 +103,8 @@ Erreurs : 401 (Authentification requise (jeton absent ou invalide)), 403 (Accès
 
 Permet de mettre à jour un abonnement, le résilier, le mettre en pause pour 1, 2 ou 3 mois, ou le relancer.
 L'adresse (`address_id`), le transporteur (`transporter`) et la déclinaison (`declinaison_id`) sont contrôlés avant toute écriture : une référence inconnue ou qui n'appartient pas au site répond 404 et l'abonnement n'est pas modifié.
-Les autres refus (422 sur `content` ou `next_billing`, par exemple) peuvent intervenir après l'application des changements qui les précèdent : n'envoyez qu'un changement par requête si vous avez besoin d'un résultat tout ou rien.
+Un paiement de l'abonnement en attente refuse aussi `next_billing` et `pause` (422 sur `next_billing`) avant toute écriture.
+Les autres refus (422 sur `content`, par exemple) peuvent intervenir après l'application des changements qui les précèdent : n'envoyez qu'un changement par requête si vous avez besoin d'un résultat tout ou rien.
 La réponse renvoie l'abonnement relu après les modifications, enveloppé dans `data`.
 
 | Paramètre | Où | Type | Obligatoire | Description |

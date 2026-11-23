@@ -330,8 +330,18 @@ Erreurs : 401 (Authentification requise (jeton absent ou invalide)), 403 (Accès
 
 `POST /deliveries/{id}`
 
-Permet de le considérer comme expédié, et associer un numéro et un lien de suivi.
+Permet de le considérer comme expédié, et associer un numéro et un lien de suivi, ou de le reporter à une autre date.
 Un `tracking_number` est enregistré sur le bon de livraison (et renvoyé dans `tracking_number`), le lien de suivi est construit à partir du transporteur et le statut passe à `shipped`.
+
+**Report (`scheduled_at`)** : toutes les lignes du bon passent au jour indiqué, chacune gardant son heure. Mêmes règles que le changement de date dans le panneau d'administration :
+- le jour est au format `AAAA-MM-JJ` et postérieur à aujourd'hui (heure de Paris) ;
+- le bon n'est pas encore parti : chaque ligne a une date prévue, le statut `created` et aucun numéro de suivi ;
+- le bon appartient au site du jeton (sinon 404).
+
+Sinon la réponse est un 422 sur `scheduled_at` et rien n'est modifié, y compris les autres champs envoyés dans le même appel. L'heure de gel des personnalisations suit la nouvelle date, et le changement apparaît dans l'historique du bon avec le jeton pour auteur. Le webhook de mise à jour du bon part comme pour toute modification.
+Envoyé avec `tracking_number` dans le même appel, le report est appliqué d'abord, puis le bon passe expédié.
+
+Écriture : refusée (403) à un jeton en lecture seule.
 La réponse renvoie les lignes du bon relues après la mise à jour, dans une liste `data`.
 
 | Paramètre | Où | Type | Obligatoire | Description |
@@ -345,7 +355,7 @@ curl -X POST "https://app.ciklik.co/api/v3/deliveries/<id>" \
   -H "Authorization: Bearer $CIKLIK_API_TOKEN" \
   -H "Accept: application/json" \
   -H "Content-Type: application/json" \
-  -d '{"tracking_number":"string","notification":false,"status":"created"}'
+  -d '{"scheduled_at":"2026-12-02"}'
 ```
 
 Réponse 200 :
@@ -461,7 +471,7 @@ Réponse 200 :
 }
 ```
 
-Erreurs : 401 (Authentification requise (jeton absent ou invalide)), 403 (Accès interdit), 404 (Aucun bon de livraison du site avec cet UUID), 422 (Erreur de validation), 429 (Limite de débit atteinte (200 requêtes par minute, comptées par adresse IP).).
+Erreurs : 401 (Authentification requise (jeton absent ou invalide)), 403 (Accès interdit, ou jeton en lecture seule (`code` = `read_only_token`)), 404 (Aucun bon de livraison du site avec cet UUID), 422 (Erreur de validation. Pour `scheduled_at` : date mal formée, aujourd'hui ou passée, ou bon sans date prévue ou déjà parti (numéro de suivi, statut autre que `created`).), 429 (Limite de débit atteinte (200 requêtes par minute, comptées par adresse IP).).
 
 ## Supprimer un élément d'un bon de livraison
 

@@ -615,6 +615,153 @@ paths:
           description: Authentification requise (jeton absent ou invalide)
         429:
           $ref: '#/components/responses/TooManyRequests'
+  /webhooks/deliveries:
+    get:
+      summary: Lister les envois de webhook
+      description: |
+        Journal des envois de webhook du site, du plus récent au plus ancien, 20 par page (`meta.total` donne le total). Les envois sont conservés 20 jours, puis purgés.
+        Chaque envoi donne son statut : `delivered` (réponse 2xx), `http_error` (autre code HTTP), `unreachable` (aucune réponse, adresse refusée) ou `pending` (renvoi demandé, pas encore tenté). Ni le contenu envoyé ni la réponse du serveur ne sont rendus : `GET /webhooks` donne le contenu des derniers envois d'un évènement.
+        Pour rattraper des webhooks manqués : filtrer les envois en échec sur la période, puis renvoyer chacun avec `POST /webhooks/deliveries/{id}/redeliver`.
+      tags:
+        - webhooks
+      security:
+        - bearerAuth: [ ]
+      parameters:
+        - name: filter[status]
+          in: query
+          description: Filtrer par statut de l'envoi
+          schema:
+            type: string
+            enum:
+              - delivered
+              - http_error
+              - unreachable
+              - pending
+          example: "http_error"
+        - name: filter[event_type]
+          in: query
+          description: Filtrer par évènement (mêmes valeurs que `event_type` de `GET /webhooks`)
+          schema:
+            type: string
+          example: "updated_subscription"
+        - name: filter[created_at_after]
+          in: query
+          description: Envois créés à partir de cette date (incluse)
+          schema:
+            type: string
+            format: date
+          example: "2026-11-20"
+        - name: filter[created_at_before]
+          in: query
+          description: Envois créés avant cette date (exclue)
+          schema:
+            type: string
+            format: date
+          example: "2026-11-23"
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+      responses:
+        200:
+          description: Succès
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/WebhookDelivery'
+                  links:
+                    type: object
+                  meta:
+                    $ref: '#/components/schemas/PaginationMeta'
+        400:
+          description: Filtre hors liste
+        422:
+          description: Valeur de filtre invalide
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationError"
+        403:
+          description: Accès interdit
+        401:
+          description: Authentification requise (jeton absent ou invalide)
+        429:
+          $ref: '#/components/responses/TooManyRequests'
+  /webhooks/deliveries/{id}/redeliver:
+    post:
+      summary: Renvoyer un envoi de webhook
+      description: |
+        Renvoie un envoi du journal (`GET /webhooks/deliveries`) avec son contenu d'origine, tel qu'il a été envoyé (le corps n'est pas recalculé depuis l'état actuel de l'objet), vers l'adresse enregistrée aujourd'hui pour cet évènement. La requête envoyée a la même forme que l'envoi d'origine.
+        Le renvoi est mis en file : la réponse `202` donne l'identifiant du nouvel envoi (statut `pending`), lié par `redelivery_of_id` à l'envoi d'origine (le premier envoi, même quand on renvoie un renvoi) ; son statut se lit ensuite dans `GET /webhooks/deliveries`.
+        Garde-fous : un envoi d'un autre site, inconnu ou purgé (plus de 20 jours) répond `404` ; un même envoi d'origine (renvois compris) n'est renvoyé qu'une fois par minute ; 30 renvois au plus par minute et par site (`429` au-delà).
+        Aucun corps de requête.
+      tags:
+        - webhooks
+      security:
+        - bearerAuth: [ ]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Identifiant de l'envoi (`id` de `GET /webhooks/deliveries`)
+          schema:
+            type: integer
+          example: 123456
+      responses:
+        202:
+          description: Renvoi mis en file
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        description: Identifiant du nouvel envoi
+                      redelivery_of_id:
+                        type: integer
+                        description: Identifiant de l'envoi d'origine
+                      status:
+                        type: string
+                        enum:
+                          - pending
+        404:
+          description: Envoi inconnu, d'un autre site ou purgé
+        409:
+          description: |
+            Renvoi refusé, sans envoi. `error` vaut :
+            - `no_endpoint` : aucune adresse n'est enregistrée pour cet évènement (webhook supprimé) ; l'enregistrer de nouveau avec `POST /webhooks` ;
+            - `redelivered_recently` : cet envoi (ou son envoi d'origine) a déjà été renvoyé il y a moins d'une minute ;
+            - `unknown_event` ou `empty_payload` : envoi ancien sans évènement ou sans contenu enregistré.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  error:
+                    type: string
+                    enum:
+                      - no_endpoint
+                      - redelivered_recently
+                      - unknown_event
+                      - empty_payload
+        403:
+          description: Accès interdit
+        401:
+          description: Authentification requise (jeton absent ou invalide)
+        429:
+          description: Plus de 30 renvois dans la minute pour ce site, ou limite générale de l'API atteinte
   /subscriptions/{id}:
     get:
       tags:
@@ -656,7 +803,8 @@ paths:
       description: |
         Permet de mettre à jour un abonnement, le résilier, le mettre en pause pour 1, 2 ou 3 mois, ou le relancer.
         L'adresse (`address_id`), le transporteur (`transporter`) et la déclinaison (`declinaison_id`) sont contrôlés avant toute écriture : une référence inconnue ou qui n'appartient pas au site répond 404 et l'abonnement n'est pas modifié.
-        Les autres refus (422 sur `content` ou `next_billing`, par exemple) peuvent intervenir après l'application des changements qui les précèdent : n'envoyez qu'un changement par requête si vous avez besoin d'un résultat tout ou rien.
+        Un paiement de l'abonnement en attente refuse aussi `next_billing` et `pause` (422 sur `next_billing`) avant toute écriture.
+        Les autres refus (422 sur `content`, par exemple) peuvent intervenir après l'application des changements qui les précèdent : n'envoyez qu'un changement par requête si vous avez besoin d'un résultat tout ou rien.
         La réponse renvoie l'abonnement relu après les modifications, enveloppé dans `data`.
       parameters:
         - name: id
@@ -707,11 +855,11 @@ paths:
                   default: true
                 pause:
                   type: boolean
-                  description: Indique si l'abonnement doit être mis en pause.
+                  description: Indique si l'abonnement doit être mis en pause. La pause reporte la date du prochain paiement, refusée en 422 sur `next_billing` comme celle-ci.
                 next_billing:
                   type: string
                   format: date
-                  description: Modifier la date du prochain paiement (date postérieure à aujourd'hui). Refusé en 422 si une commande du cycle est en attente avec une relance programmée.
+                  description: "Modifier la date du prochain paiement (date postérieure à aujourd'hui). Refusé en 422 tant qu'un paiement de l'abonnement est en attente : commande en attente avec une relance programmée, ou paiement en cours de traitement chez la passerelle."
                 content:
                   type: array
                   description: nouveau contenu de l'abonnement, via external_id
@@ -1640,8 +1788,18 @@ paths:
       security:
         - bearerAuth: [ ]
       description: |
-        Permet de le considérer comme expédié, et associer un numéro et un lien de suivi.
+        Permet de le considérer comme expédié, et associer un numéro et un lien de suivi, ou de le reporter à une autre date.
         Un `tracking_number` est enregistré sur le bon de livraison (et renvoyé dans `tracking_number`), le lien de suivi est construit à partir du transporteur et le statut passe à `shipped`.
+
+        **Report (`scheduled_at`)** : toutes les lignes du bon passent au jour indiqué, chacune gardant son heure. Mêmes règles que le changement de date dans le panneau d'administration :
+        - le jour est au format `AAAA-MM-JJ` et postérieur à aujourd'hui (heure de Paris) ;
+        - le bon n'est pas encore parti : chaque ligne a une date prévue, le statut `created` et aucun numéro de suivi ;
+        - le bon appartient au site du jeton (sinon 404).
+
+        Sinon la réponse est un 422 sur `scheduled_at` et rien n'est modifié, y compris les autres champs envoyés dans le même appel. L'heure de gel des personnalisations suit la nouvelle date, et le changement apparaît dans l'historique du bon avec le jeton pour auteur. Le webhook de mise à jour du bon part comme pour toute modification.
+        Envoyé avec `tracking_number` dans le même appel, le report est appliqué d'abord, puis le bon passe expédié.
+
+        Écriture : refusée (403) à un jeton en lecture seule.
         La réponse renvoie les lignes du bon relues après la mise à jour, dans une liste `data`.
       parameters:
         - name: id
@@ -1675,6 +1833,21 @@ paths:
                     - delivered
                     - scheduled
                     - canceled
+                scheduled_at:
+                  type: string
+                  format: date
+                  description: Facultatif. Nouveau jour d'expédition prévu du bon, au format `AAAA-MM-JJ`, postérieur à aujourd'hui (heure de Paris). Accepté seulement pour un bon pas encore parti.
+                  example: "2026-12-02"
+            examples:
+              reschedule:
+                summary: Reporter le bon au 2 décembre
+                value:
+                  scheduled_at: "2026-12-02"
+              ship:
+                summary: Marquer le bon expédié avec son numéro de suivi
+                value:
+                  tracking_number: "6A12345678901"
+                  notification: true
       responses:
         200:
           description: Succès - Bon de livraison mis à jour avec succès.
@@ -1690,15 +1863,31 @@ paths:
         401:
           description: Authentification requise (jeton absent ou invalide)
         403:
-          description: Accès interdit
+          description: Accès interdit, ou jeton en lecture seule (`code` = `read_only_token`)
         404:
           description: Aucun bon de livraison du site avec cet UUID
         422:
-          description: Erreur de validation
+          description: |
+            Erreur de validation. Pour `scheduled_at` : date mal formée, aujourd'hui ou passée, ou bon sans date prévue ou déjà parti (numéro de suivi, statut autre que `created`).
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ValidationError"
+              examples:
+                past_date:
+                  summary: Date d'aujourd'hui ou passée
+                  value:
+                    message: scheduled_at doit être postérieure à aujourd'hui (heure de Paris).
+                    errors:
+                      scheduled_at:
+                        - scheduled_at doit être postérieure à aujourd'hui (heure de Paris).
+                already_left:
+                  summary: Bon déjà parti
+                  value:
+                    message: "Ce bon de livraison ne peut plus être reporté : il est déjà parti (numéro de suivi, statut autre que created) ou n'a pas de date prévue."
+                    errors:
+                      scheduled_at:
+                        - "Ce bon de livraison ne peut plus être reporté : il est déjà parti (numéro de suivi, statut autre que created) ou n'a pas de date prévue."
         429:
           $ref: '#/components/responses/TooManyRequests'
     delete:
@@ -4067,6 +4256,38 @@ components:
             composable_frequence_id:
               type: integer
 
+    WebhookDelivery:
+      type: object
+      description: Un envoi de webhook du journal du site
+      properties:
+        id:
+          type: integer
+        event_type:
+          type: string
+          description: Évènement envoyé
+          example: "updated_subscription"
+        model_id:
+          type: integer
+          description: Identifiant de l'objet concerné (abonnement, commande, adresse...)
+        status:
+          type: string
+          enum:
+            - delivered
+            - http_error
+            - unreachable
+            - pending
+        http_code:
+          type: [integer, "null"]
+          description: Code HTTP répondu par votre serveur, null sans réponse
+        attempt:
+          type: [integer, "null"]
+          description: Numéro de la dernière tentative (4 au plus)
+        redelivery_of_id:
+          type: [integer, "null"]
+          description: Envoi d'origine que celui-ci renvoie, null pour un premier envoi
+        created_at:
+          type: string
+          format: date-time
     PaginationMeta:
       type: object
       properties:
