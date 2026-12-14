@@ -11,7 +11,7 @@ servers:
 info:
   title: Ciklik API
   version: 1.0.0
-  description: "# Bienvenue sur l'API Ciklik. Vous pouvez l'utiliser pour accéder aux ressources de votre compte, ou lancer des actions de base.\n## API Endpoints\nThe base endpoint is https://{environment}.ciklik.co/api/v3\n## Authentification\nL'API s'authentifie par un jeton d'API Ciklik (jeton opaque, ce n'est pas un JWT) envoyé dans l'en-tête `Authorization: Bearer`.\n\nExemple :\n  ```curl\n  curl --location 'https://{environment}.ciklik.co/api/v3/whoiam' --header 'Authorization: Bearer <Ciklik Token>'\n  ```\n\nUne requête sans jeton ou avec un jeton invalide reçoit `401` ; un jeton valide qui n'a pas accès à la ressource reçoit `403`.\n## Request Limit\nLe nombre de requêtes est limité à 200 par minute, compté par adresse IP (toutes les requêtes émises depuis la même adresse IP partagent ce quota). Si la limite est atteinte, la réponse http sera `429 Too Many Requests`.\n## Filtres\nCertains endpoints de l'API prennent en charge le filtrage des résultats sur un ensemble spécifié de champs. Chaque endpoint qui prend en charge le filtrage énumérera les champs qui peuvent être filtrés. Plusieurs champs peuvent être combinés en utilisant un caractère esperluette &\n\nExemple: `/subscriptions?filter[activated]=1&filter[created_at_after]=2026-01-01&sort=-created_at`\n\nUn filtre ou un tri qui n'est pas dans la liste de l'endpoint est refusé avec une réponse `400 Bad Request` (les endpoints qui valident eux-mêmes le paramètre `sort` répondent `422` pour un tri hors liste). Une valeur de filtre au mauvais format peut être refusée en `422`.\n## Pagination\nLes listes de résultats de l'API sont paginées. 20 éléments par page par défaut ; le paramètre `per_page` (de 1 à 100) change la taille de la page : une valeur au-delà de 100 est ramenée à 100, une valeur illisible garde 20. Vous pouvez obtenir les différentes pages avec la query string `page`, default value `1`. Avec un `per_page` autre que 20, les liens de pagination (`links.next`, `links.prev`...) reprennent la requête entière (filtres, tri, `per_page`) ; à la taille par défaut, ils ne portent que `page`.\n\nLe nombre total d'éléments dans une liste est disponible dans le champ `meta.total`.\n\nExemple: `?page=2&per_page=100`\n## Dates\nLes dates des réponses sont en UTC, au format ISO 8601 (`2026-12-01T02:00:00.000000Z`). Les filtres de date `..._after` acceptent une date seule (`2026-12-01`, lue à minuit UTC) ou un instant ISO 8601 avec son décalage (`2026-12-01T02:00:00Z`, `2026-12-01T03:00:00+01:00`) : la borne est incluse, à la seconde. Les filtres `..._before` ne retiennent que la date : `filter[created_at_before]=2026-12-02` (ou `2026-12-02T15:00:00Z`) rend ce qui précède le 2 décembre à minuit UTC, borne exclue ; seul `/activities` lit l'instant entier dans `filter[created_at_before]`. Dans une URL, le `+` d'un décalage s'encode `%2B`.\n## Synchroniser les changements\nPour ne relire que ce qui a changé depuis la dernière synchronisation, `/subscriptions` et `/transactions` (comme `/orders`, `/customers`, `/addresses` et `/deliveries`) acceptent `filter[updated_at_after]` : gardez l'heure de début de votre passage précédent et demandez `?filter[updated_at_after]=<cette heure>&per_page=100`, en laissant le tri par défaut (par identifiant, stable d'une page à l'autre). Un remboursement fait après coup met à jour la transaction, qui ressort donc dans `/transactions`. Avec `sort=-updated_at`, les lignes mises à jour à la même seconde sont départagées par leur identifiant.\n"
+  description: "# Bienvenue sur l'API Ciklik. Vous pouvez l'utiliser pour accéder aux ressources de votre compte, ou lancer des actions de base.\n## API Endpoints\nThe base endpoint is https://{environment}.ciklik.co/api/v3\n## Authentification\nL'API s'authentifie par un jeton d'API Ciklik (jeton opaque, ce n'est pas un JWT) envoyé dans l'en-tête `Authorization: Bearer`.\n\nExemple :\n  ```curl\n  curl --location 'https://{environment}.ciklik.co/api/v3/whoiam' --header 'Authorization: Bearer <Ciklik Token>'\n  ```\n\nUne requête sans jeton ou avec un jeton invalide reçoit `401` ; un jeton valide qui n'a pas accès à la ressource reçoit `403`.\n## Request Limit\nLe nombre de requêtes est limité à 400 par minute, compté par jeton d'API (deux jetons ne partagent pas ce quota). Certaines routes ont une limite propre, indiquée dans leur description. Si la limite est atteinte, la réponse http sera `429 Too Many Requests`.\n## Filtres\nCertains endpoints de l'API prennent en charge le filtrage des résultats sur un ensemble spécifié de champs. Chaque endpoint qui prend en charge le filtrage énumérera les champs qui peuvent être filtrés. Plusieurs champs peuvent être combinés en utilisant un caractère esperluette &\n\nExemple: `/subscriptions?filter[activated]=1&filter[created_at_after]=2026-01-01&sort=-created_at`\n\nUn filtre ou un tri qui n'est pas dans la liste de l'endpoint est refusé avec une réponse `400 Bad Request` (les endpoints qui valident eux-mêmes le paramètre `sort` répondent `422` pour un tri hors liste). Une valeur de filtre au mauvais format peut être refusée en `422`.\n## Pagination\nLes listes de résultats de l'API sont paginées. 20 éléments par page par défaut ; le paramètre `per_page` (de 1 à 100) change la taille de la page : une valeur au-delà de 100 est ramenée à 100, une valeur illisible garde 20. Vous pouvez obtenir les différentes pages avec la query string `page`, default value `1`. Avec un `per_page` autre que 20, les liens de pagination (`links.next`, `links.prev`...) reprennent la requête entière (filtres, tri, `per_page`) ; à la taille par défaut, ils ne portent que `page`.\n\nLe nombre total d'éléments dans une liste est disponible dans le champ `meta.total`.\n\nExemple: `?page=2&per_page=100`\n## Dates\nLes dates des réponses sont en UTC, au format ISO 8601 (`2026-12-01T02:00:00.000000Z`). Les filtres de date `..._after` acceptent une date seule (`2026-12-01`, lue à minuit UTC) ou un instant ISO 8601 avec son décalage (`2026-12-01T02:00:00Z`, `2026-12-01T03:00:00+01:00`) : la borne est incluse, à la seconde. Les filtres `..._before` ne retiennent que la date : `filter[created_at_before]=2026-12-02` (ou `2026-12-02T15:00:00Z`) rend ce qui précède le 2 décembre à minuit UTC, borne exclue ; seul `/activities` lit l'instant entier dans `filter[created_at_before]`. Dans une URL, le `+` d'un décalage s'encode `%2B`.\n## Synchroniser les changements\nPour ne relire que ce qui a changé depuis la dernière synchronisation, `/subscriptions` et `/transactions` (comme `/orders`, `/customers`, `/addresses` et `/deliveries`) acceptent `filter[updated_at_after]` : gardez l'heure de début de votre passage précédent et demandez `?filter[updated_at_after]=<cette heure>&per_page=100`, en laissant le tri par défaut (par identifiant, stable d'une page à l'autre). Un remboursement fait après coup met à jour la transaction, qui ressort donc dans `/transactions`. Avec `sort=-updated_at`, les lignes mises à jour à la même seconde sont départagées par leur identifiant.\n"
 
 tags:
   - name: tenant
@@ -19,7 +19,65 @@ tags:
   - name: products
     description: Opérations liées aux produits
   - name: webhooks
-    description: Opérations liées aux webhooks
+    description: |
+      Opérations liées aux webhooks : enregistrement de l'adresse appelée pour chaque évènement, derniers contenus envoyés, journal des envois et renvoi. La forme de chaque contenu envoyé est décrite dans la section Webhooks.
+
+      ## Envoi des webhooks
+
+      ### Quand
+      Un évènement part à chaque création, modification ou suppression de l'objet dans Ciklik, quelle qu'en soit l'origine : client dans son compte, panneau d'administration, renouvellement automatique, module ou extension de boutique, appels de l'API (les vôtres compris). Une modification ne déclenche un envoi que si au moins un champ de l'objet a changé. Certaines mises à jour internes faites en masse ne déclenchent pas d'envoi : pour une synchronisation complète, relisez l'API avec `filter[updated_at_after]` (voir « Synchroniser les changements »).
+
+      | Évènement | Déclencheur | Mise en file |
+      |---|---|---|
+      | `created_subscription`, `updated_subscription`, `deleted_subscription` | abonnement créé, modifié (pause, arrêt, échéance, adresse, formule...), supprimé | immédiate |
+      | `updated_change_choices` | choix de personnalisation de l'abonnement modifiés (envoyé en plus de `updated_subscription`) | immédiate |
+      | `created_checkoutorder`, `updated_checkoutorder` | commande créée, modifiée (statut...) | 10 s après la création, immédiate après une modification |
+      | `created_checkouttransaction`, `updated_checkouttransaction` | transaction (tentative de paiement) créée, modifiée (paiement, remboursement...) | 10 s |
+      | `created_checkoutinvoice` | facture émise | 15 s |
+      | `created_address`, `updated_address` | adresse créée, modifiée | immédiate |
+      | `created_shippingbox`, `updated_shippingbox`, `deleted_shippingbox` | bon de livraison créé, modifié, supprimé | immédiate |
+      | `created_user`, `updated_user`, `deleted_user` | client créé, modifié, supprimé | immédiate |
+      | `created_optin`, `updated_optin` | consentement aux communications créé, modifié | 10 s après la création, immédiate après une modification |
+
+      Il n'y a pas d'évènement de suppression pour les commandes, transactions, factures, adresses et consentements.
+
+      ### Adresse
+      Une seule adresse par type d'évènement (`POST /webhooks`). Un changement ou une suppression d'adresse peut mettre jusqu'à une minute à s'appliquer aux envois. L'adresse doit rester publique : une adresse interne ou privée est refusée à l'envoi (statut `unreachable`, sans nouvelle tentative).
+
+      ### Requête envoyée
+      - Méthode `POST`, corps JSON (`Content-Type: application/json`), vers l'adresse enregistrée pour l'évènement.
+      - Aucun en-tête propre à Ciklik et aucune signature : le nom de l'évènement n'est pas dans la requête, il se déduit de l'adresse appelée. Pour vous assurer qu'un contenu vient bien de Ciklik, relisez l'objet par l'API.
+      - Délai de réponse : 10 s pour établir la connexion, 30 s en tout. Répondez vite (2xx) et traitez ensuite.
+      - Redirections suivies (5 au plus, vers des adresses publiques seulement). Une redirection 301 ou 302 peut transformer le `POST` en `GET` sans corps : enregistrez l'adresse finale.
+
+      ### Contenu
+      Le corps est l'objet concerné, non enveloppé dans `data`, lu au moment de l'envoi (et non au moment de l'évènement), plus un champ `changed` :
+      - création : `changed` vaut `[]` ;
+      - modification : `changed` est un objet `{colonne: nouvelle valeur}` des champs modifiés, sous leur nom interne (qui peut différer du nom du champ dans le contenu, par exemple `grace_period` pour `paused`) ; le mot de passe n'y figure jamais ;
+      - suppression : `changed` vaut `{"deleted": true}`, et l'objet est rendu dans son état supprimé.
+
+      Forme de l'objet par type :
+      | Objet de l'évènement | Schéma |
+      |---|---|
+      | `subscription` | `WebhookSubscriptionPayload` (différent de `GET /subscriptions/{id}`) |
+      | `checkoutorder` | `TransactionOrderSchema` (différent de `GET /orders/{id}`) |
+      | `checkouttransaction` | `TransactionSchema`, comme `GET /transactions/{transaction_id}` |
+      | `checkoutinvoice` | `WebhookInvoicePayload` |
+      | `address` | `Address`, comme `GET /addresses/{id}` |
+      | `shippingbox` | `DeliverySchema`, comme `GET /deliveries/{id}` |
+      | `user` | `User` (plus court que `GET /customers/{id}`) |
+      | `optin` | `WebhookOptinPayload` |
+
+      `GET /webhooks?event_type=...` renvoie les derniers contenus réellement envoyés pour un évènement.
+
+      ### Nouvelles tentatives
+      - Sans réponse (connexion impossible, délai dépassé) ou réponse 5xx : nouvelle tentative 30 s plus tard, 4 tentatives au plus en tout.
+      - Réponse 4xx ou adresse refusée : aucune nouvelle tentative.
+      - Chaque tentative d'un premier envoi est une ligne du journal (`GET /webhooks/deliveries`, champ `attempt`) et son contenu est relu au moment de la tentative. Un renvoi (`POST /webhooks/deliveries/{id}/redeliver`) garde au contraire le contenu d'origine, sur une seule ligne.
+      - Après la dernière tentative, rien ne repart seul : filtrez le journal sur les envois en échec et renvoyez-les.
+
+      ### Ordre et doublons
+      L'ordre d'arrivée n'est pas garanti : plusieurs envois partent en parallèle, les délais de mise en file diffèrent selon le type, et une nouvelle tentative arrive après des envois plus récents. Le même contenu peut aussi arriver plusieurs fois (nouvelle tentative après un délai dépassé alors que votre serveur avait traité la requête, renvoi). Comme le contenu est lu au moment de l'envoi, deux envois rapprochés peuvent porter le même état avec des `changed` différents. Traitez chaque envoi comme un signal idempotent : retrouvez l'objet par son identifiant et, en cas de doute, relisez-le par l'API.
   - name: subscriptions
     description: Opérations liées aux abonnements
   - name: deliveries
@@ -464,6 +522,7 @@ paths:
               - created_subscription
               - updated_subscription
               - deleted_subscription
+              - updated_change_choices
               - created_checkoutorder
               - updated_checkoutorder
               - created_checkouttransaction
@@ -523,6 +582,7 @@ paths:
                     - created_subscription
                     - updated_subscription
                     - deleted_subscription
+                    - updated_change_choices
                     - created_checkoutorder
                     - updated_checkoutorder
                     - created_checkouttransaction
@@ -584,6 +644,7 @@ paths:
                     - created_subscription
                     - updated_subscription
                     - deleted_subscription
+                    - updated_change_choices
                     - created_checkoutorder
                     - updated_checkoutorder
                     - created_checkouttransaction
@@ -1207,6 +1268,95 @@ paths:
           description: Accès interdit
         422:
           description: Erreur de validation (champs manquants, produit personnalisé, abonnement inactif, `price` manquant lors de la création d'un produit). Un abonnement inactif ou un produit personnalisé répond avec un corps `{message}` sans `errors`.
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: "#/components/schemas/ValidationError"
+                  - $ref: "#/components/schemas/ErrorMessage"
+        429:
+          $ref: '#/components/responses/TooManyRequests'
+  /subscriptions/{id}/products/{external_id}/swap:
+    post:
+      operationId: swapSubscriptionProduct
+      tags:
+        - subscriptions
+      security:
+        - bearerAuth: [ ]
+      summary: Remplacer un produit d'un abonnement par un autre (changement de déclinaison)
+      description: |
+        Remplace, en une seule opération, la ligne `external_id` de l'abonnement par le produit `new_external_id` (par exemple une autre déclinaison du même article). L'ancienne ligne est retirée, la nouvelle prend la quantité envoyée, ou à défaut celle de la ligne remplacée. Si le nouveau produit est déjà sur l'abonnement, sa ligne prend cette quantité.
+        Si aucun produit du site ne porte `new_external_id`, il est créé (inactif) : `name`, `price` (supérieur à 0) et `tax` sont alors obligatoires. S'il existe déjà, `name`, `price` et `tax` sont ignorés.
+        L'abonnement doit être actif ; les produits avec personnalisation (customization hash) ne sont pas modifiables. La réponse renvoie l'abonnement à jour, enveloppé dans `data`.
+        Écriture : refusée (403) à un jeton en lecture seule.
+      parameters:
+        - name: id
+          in: path
+          description: UUID de l'abonnement
+          required: true
+          schema:
+            type: string
+        - name: external_id
+          in: path
+          description: Identifiant externe du produit à remplacer (exodus_id), déjà rattaché à l'abonnement
+          required: true
+          schema:
+            type: string
+            pattern: '^[A-Za-z0-9:_.\-]+$'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - new_external_id
+              properties:
+                new_external_id:
+                  type: string
+                  pattern: '^[A-Za-z0-9:_.\-]{1,255}$'
+                  description: Identifiant externe du nouveau produit (exodus_id), différent de `external_id`
+                quantity:
+                  type: integer
+                  minimum: 1
+                  maximum: 9999
+                  description: Quantité de la nouvelle ligne (par défaut, celle de la ligne remplacée)
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 255
+                  description: Nom du produit, obligatoire seulement s'il doit être créé
+                price:
+                  type: number
+                  minimum: 0
+                  maximum: 100000
+                  description: Prix HT (4 décimales au plus), obligatoire et supérieur à 0 seulement si le produit doit être créé
+                tax:
+                  type: number
+                  minimum: 0
+                  maximum: 1
+                  description: Taux de TVA (0.2 pour 20 %), obligatoire seulement si le produit doit être créé
+            example:
+              new_external_id: "CAFE_GRAINS_1KG"
+              quantity: 1
+      responses:
+        200:
+          description: Produit remplacé
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/SubscriptionEntity'
+        401:
+          description: Authentification requise (jeton absent ou invalide)
+        403:
+          description: Accès interdit, ou jeton en lecture seule (`code` = `read_only_token`)
+        404:
+          description: Abonnement introuvable, ou produit `external_id` absent de l'abonnement
+        422:
+          description: Erreur de validation (`new_external_id` absent, mal formé ou identique à la ligne, quantité invalide, produit inconnu sans `name`, `price` ou `tax` dans `errors.product`). Un abonnement inactif ou un produit personnalisé répond avec un corps `{message}` sans `errors`.
           content:
             application/json:
               schema:
@@ -2199,6 +2349,44 @@ paths:
           description: La commande n'a pas été trouvée
         429:
           $ref: '#/components/responses/TooManyRequests'
+  /orders/{id}/transactions:
+    get:
+      operationId: getOrderTransactions
+      summary: Lister les transactions d'une commande, avec le montant remboursable
+      description: |
+        Renvoie les transactions (tentatives de paiement) d'une commande du site, de la plus ancienne à la plus récente, enveloppées dans `data`, sans pagination. Les montants sont en centimes et aucune donnée du client n'est rendue. Utile avant un remboursement (`PUT /transactions/{transaction_id}`) : `refundable_minor` donne ce qu'il reste à rembourser.
+      tags:
+        - transactions
+      security:
+        - bearerAuth: [ ]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Identifiant de la commande (`order_id`), 18 chiffres au plus
+          schema:
+            type: integer
+          example: 123456
+      responses:
+        200:
+          description: Transactions de la commande (liste vide si aucune)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/TransactionRefundSummary'
+        401:
+          description: Authentification requise (jeton absent ou invalide)
+        403:
+          description: Accès interdit
+        404:
+          description: Commande inconnue ou d'un autre site
+        429:
+          $ref: '#/components/responses/TooManyRequests'
   /addresses:
     get:
       summary: Liste des adresses
@@ -2849,6 +3037,45 @@ paths:
           description: Accès interdit
         404:
           description: La ressource n'a pas été trouvée
+        429:
+          $ref: '#/components/responses/TooManyRequests'
+  /customers/{id}/portal-link:
+    post:
+      operationId: createCustomerPortalLink
+      summary: Créer un lien de connexion au compte Ciklik d'un client
+      description: |
+        Crée un lien de connexion à usage unique vers le compte Ciklik du client (moyen de paiement, adresse), à ouvrir par le client lui-même depuis l'espace client de la boutique. Le lien est valable 15 minutes et ne sert qu'une fois ; il connecte le client sans mot de passe : ne pas l'afficher à un tiers ni le journaliser. La réponse porte `Cache-Control: no-store`.
+        Écriture : refusée (403) à un jeton en lecture seule. Aucun corps de requête.
+      tags:
+        - customers
+      security:
+        - bearerAuth: [ ]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: UUID du client
+          schema:
+            type: string
+            format: uuid
+      responses:
+        201:
+          description: Lien créé
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  url:
+                    type: string
+                    format: uri
+                    description: Lien de connexion, sur le domaine du site
+        401:
+          description: Authentification requise (jeton absent ou invalide)
+        403:
+          description: Accès interdit, ou jeton en lecture seule (`code` = `read_only_token`)
+        404:
+          description: Client inconnu ou d'un autre site
         429:
           $ref: '#/components/responses/TooManyRequests'
   /transactions:
@@ -3682,6 +3909,151 @@ paths:
                 $ref: '#/components/schemas/ValidationError'
         429:
           $ref: '#/components/responses/TooManyRequests'
+webhooks:
+  subscription:
+    post:
+      operationId: webhookSubscription
+      security: []
+      summary: Abonnement (created_subscription, updated_subscription, deleted_subscription, updated_change_choices)
+      description: Envoyé à l'adresse enregistrée pour l'évènement. Voir le tag webhooks pour les déclencheurs, les nouvelles tentatives et l'ordre.
+      tags:
+        - webhooks
+      requestBody:
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/WebhookSubscriptionPayload'
+                - $ref: '#/components/schemas/WebhookChanged'
+      responses:
+        200:
+          description: Toute réponse 2xx vaut réception
+  checkoutorder:
+    post:
+      operationId: webhookCheckoutorder
+      security: []
+      summary: Commande (created_checkoutorder, updated_checkoutorder)
+      description: Envoyé à l'adresse enregistrée pour l'évènement.
+      tags:
+        - webhooks
+      requestBody:
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/TransactionOrderSchema'
+                - $ref: '#/components/schemas/WebhookChanged'
+      responses:
+        200:
+          description: Toute réponse 2xx vaut réception
+  checkouttransaction:
+    post:
+      operationId: webhookCheckouttransaction
+      security: []
+      summary: Transaction (created_checkouttransaction, updated_checkouttransaction)
+      description: Envoyé à l'adresse enregistrée pour l'évènement.
+      tags:
+        - webhooks
+      requestBody:
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/TransactionSchema'
+                - $ref: '#/components/schemas/WebhookChanged'
+      responses:
+        200:
+          description: Toute réponse 2xx vaut réception
+  checkoutinvoice:
+    post:
+      operationId: webhookCheckoutinvoice
+      security: []
+      summary: Facture (created_checkoutinvoice)
+      description: Envoyé à l'adresse enregistrée pour l'évènement.
+      tags:
+        - webhooks
+      requestBody:
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/WebhookInvoicePayload'
+                - $ref: '#/components/schemas/WebhookChanged'
+      responses:
+        200:
+          description: Toute réponse 2xx vaut réception
+  address:
+    post:
+      operationId: webhookAddress
+      security: []
+      summary: Adresse (created_address, updated_address)
+      description: Envoyé à l'adresse enregistrée pour l'évènement.
+      tags:
+        - webhooks
+      requestBody:
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/Address'
+                - $ref: '#/components/schemas/WebhookChanged'
+      responses:
+        200:
+          description: Toute réponse 2xx vaut réception
+  shippingbox:
+    post:
+      operationId: webhookShippingbox
+      security: []
+      summary: Bon de livraison (created_shippingbox, updated_shippingbox, deleted_shippingbox)
+      description: Envoyé à l'adresse enregistrée pour l'évènement.
+      tags:
+        - webhooks
+      requestBody:
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/DeliverySchema'
+                - $ref: '#/components/schemas/WebhookChanged'
+      responses:
+        200:
+          description: Toute réponse 2xx vaut réception
+  user:
+    post:
+      operationId: webhookUser
+      security: []
+      summary: Client (created_user, updated_user, deleted_user)
+      description: Envoyé à l'adresse enregistrée pour l'évènement.
+      tags:
+        - webhooks
+      requestBody:
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/User'
+                - $ref: '#/components/schemas/WebhookChanged'
+      responses:
+        200:
+          description: Toute réponse 2xx vaut réception
+  optin:
+    post:
+      operationId: webhookOptin
+      security: []
+      summary: Consentement aux communications (created_optin, updated_optin)
+      description: Envoyé à l'adresse enregistrée pour l'évènement.
+      tags:
+        - webhooks
+      requestBody:
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/WebhookOptinPayload'
+                - $ref: '#/components/schemas/WebhookChanged'
+      responses:
+        200:
+          description: Toute réponse 2xx vaut réception
 components:
   securitySchemes:
     bearerAuth:
@@ -3690,10 +4062,10 @@ components:
       description: "Jeton d'API Ciklik (jeton opaque, pas un JWT), envoyé dans l'en-tête `Authorization: Bearer <jeton>`."
   headers:
     X-RateLimit-Limit:
-      description: Nombre maximum de requêtes autorisées par minute et par adresse IP.
+      description: Nombre maximum de requêtes autorisées par minute pour ce jeton.
       schema:
         type: integer
-        example: 200
+        example: 400
     X-RateLimit-Remaining:
       description: Nombre de requêtes restantes dans la fenêtre courante.
       schema:
@@ -3720,6 +4092,224 @@ components:
             type: string
             example: "Too many requests"
   schemas:
+    TransactionRefundSummary:
+      type: object
+      description: Montants d'une transaction, en centimes, sans donnée du client.
+      properties:
+        transaction_id:
+          type: string
+          description: Identifiant de la transaction chez la passerelle de paiement (celui de `PUT /transactions/{transaction_id}`)
+        status:
+          type: string
+          enum:
+            - paid
+            - partially_refunded
+            - refunded
+            - failed
+          description: "`failed` : transaction non payée"
+        currency:
+          type: string
+          description: Code ISO 4217 de la devise, en majuscules
+          example: EUR
+        paid:
+          type: boolean
+        amount_minor:
+          type: integer
+          description: Montant de la transaction, en centimes
+          example: 2990
+        amount_refunded_minor:
+          type: integer
+          description: Montant déjà remboursé, en centimes
+          example: 0
+        refundable_minor:
+          type: integer
+          description: Montant encore remboursable, en centimes (0 pour une transaction non payée)
+          example: 2990
+    WebhookSubscriptionPayload:
+      type: object
+      description: >
+        Charge utile des évènements `*_subscription`. Elle diffère de l'abonnement renvoyé par `GET /subscriptions/{id}` :
+        formule, transporteur et statistiques de paiement en plus ; ni `updated_at`, ni `pending_payment`, ni `advance_renewal` ;
+        `content` sans les champs de personnalisation. Les montants sont des chaînes formatées avec un point décimal et une
+        virgule comme séparateur de milliers ("1,234.56").
+      properties:
+        id:
+          type: integer
+        uuid:
+          type: string
+        plan:
+          $ref: '#/components/schemas/Plan'
+        address:
+          $ref: '#/components/schemas/Address'
+        transporter:
+          $ref: '#/components/schemas/Transporter'
+        created_at:
+          type: string
+          format: date-time
+        end_date:
+          type: [string, 'null']
+          format: date-time
+        engaged_date:
+          type: [string, 'null']
+          format: date-time
+        auto_pause_at:
+          type: [string, 'null']
+          format: date-time
+        start_date:
+          type: [string, 'null']
+          format: date-time
+        active:
+          type: boolean
+        paused:
+          type: boolean
+          description: Abonnement en pause
+        next_billing:
+          type: [string, 'null']
+          format: date-time
+          description: Prochaine échéance
+        update_transporter_at:
+          type: [string, 'null']
+          format: date-time
+        relay:
+          type: [object, 'null']
+          additionalProperties: true
+          description: Point relais, null sans point relais
+        graceMonths:
+          type: [integer, 'null']
+          description: Nombre de mois de pause
+        user_uuid:
+          type: string
+        user_id:
+          type: integer
+        email:
+          type: string
+        revenue:
+          type: string
+          description: Revenu de l'abonnement (payé moins remboursé)
+        refunded:
+          type: string
+          description: Montant remboursé sur l'abonnement
+        customerRevenue:
+          type: string
+          description: Revenu du client (payé moins remboursé), tous abonnements confondus
+        customerRefund:
+          type: string
+          description: Montant remboursé au client
+        totalTransactionsSuccess:
+          type: integer
+          description: Nombre de transactions payées du client
+        subTransactionsSuccess:
+          type: integer
+          description: Nombre de transactions payées sur l'abonnement
+        countTransactions:
+          type: integer
+          description: Nombre de transactions de la dernière commande de l'abonnement
+        customization_products:
+          type: [array, object, 'null']
+          description: Choix de personnalisation enregistrés sur l'abonnement, null sans personnalisation
+        retry_link:
+          type: [string, 'null']
+          description: Lien de reprise de la dernière commande en attente de paiement, null s'il n'y a rien à régler. Le lien connecte le client à son compte, ne pas l'afficher ni le journaliser.
+        is_auto:
+          type: boolean
+          description: Mise en pause automatique prévue dans 5 jours
+        interval:
+          type: string
+        interval_count:
+          type: integer
+        switch_plan_uuid:
+          type: [string, 'null']
+          description: UUID de la formule vers laquelle l'abonnement va basculer
+        switch_plan_date:
+          type: [string, 'null']
+          format: date-time
+        referrer:
+          type: [string, 'null']
+          description: Source d'acquisition
+        display_interval:
+          type: string
+        display_content:
+          type: string
+          description: Noms des produits, séparés par des virgules
+        external_fingerprint:
+          type: [string, 'null']
+          description: Empreinte du panier de la boutique
+        content:
+          type: array
+          items:
+            type: object
+            properties:
+              external_id:
+                type: string
+                description: Identifiant externe du produit (exodus_id), tel qu'enregistré
+              quantity:
+                type: integer
+              product_id:
+                type: integer
+              subscription_id:
+                type: integer
+    WebhookInvoicePayload:
+      type: object
+      description: Charge utile de `created_checkoutinvoice`, la facture émise pour une commande.
+      properties:
+        uuid:
+          type: string
+        order_id:
+          type: integer
+        number:
+          type: [integer, 'null']
+          description: Numéro de la facture
+        emitted_at:
+          type: string
+          format: date-time
+        customer:
+          type: [object, array, 'null']
+          description: Identité de l'acheteur, figée à l'émission
+        company:
+          type: [object, array, 'null']
+          description: Coordonnées du vendeur, figées à l'émission
+        tenant_id:
+          type: integer
+        total:
+          type: [string, 'null']
+          description: Montant décimal en chaîne ("29.900")
+        total_tax:
+          type: [string, 'null']
+        total_discount:
+          type: [string, 'null']
+        total_shipping:
+          type: [string, 'null']
+        more:
+          type: [string, 'null']
+          description: Texte complémentaire de la facture
+        order:
+          $ref: '#/components/schemas/TransactionOrderSchema'
+        gateway:
+          type: [string, 'null']
+          description: Passerelle de la transaction payée de la commande
+    WebhookOptinPayload:
+      type: object
+      description: Charge utile des évènements `*_optin`, consentement d'une adresse email aux communications du site.
+      properties:
+        email:
+          type: string
+          description: Adresse email, en minuscules
+        tenant_id:
+          type: integer
+        valid:
+          type: boolean
+          description: Consentement donné
+        list_id:
+          type: [string, 'null']
+          description: Liste de communication concernée
+    WebhookChanged:
+      type: object
+      properties:
+        changed:
+          type: [array, object]
+          description: "`[]` à la création ; objet `{colonne: nouvelle valeur}` des champs modifiés (nom interne) à une modification ; `{\"deleted\": true}` à une suppression."
+          example:
+            grace_period: true
     TransactionSchema:
       type: object
       properties:
