@@ -11,7 +11,7 @@ servers:
 info:
   title: Ciklik API
   version: 1.0.0
-  description: "# Bienvenue sur l'API Ciklik. Vous pouvez l'utiliser pour accéder aux ressources de votre compte, ou lancer des actions de base.\n## API Endpoints\nThe base endpoint is https://{environment}.ciklik.co/api/v3\n## Authentification\nL'API s'authentifie par un jeton d'API Ciklik (jeton opaque, ce n'est pas un JWT) envoyé dans l'en-tête `Authorization: Bearer`.\n\nExemple :\n  ```curl\n  curl --location 'https://{environment}.ciklik.co/api/v3/whoiam' --header 'Authorization: Bearer <Ciklik Token>'\n  ```\n\nUne requête sans jeton ou avec un jeton invalide reçoit `401` ; un jeton valide qui n'a pas accès à la ressource reçoit `403`.\n## Request Limit\nLe nombre de requêtes est limité à 200 par minute, compté par adresse IP (toutes les requêtes émises depuis la même adresse IP partagent ce quota). Si la limite est atteinte, la réponse http sera `429 Too Many Requests`.\n## Filtres\nCertains endpoints de l'API prennent en charge le filtrage des résultats sur un ensemble spécifié de champs. Chaque endpoint qui prend en charge le filtrage énumérera les champs qui peuvent être filtrés. Plusieurs champs peuvent être combinés en utilisant un caractère esperluette &\n\nExemple: `/subscriptions?filter[activated]=1&filter[created_at_after]=2026-01-01&sort=-created_at`\n\nUn filtre ou un tri qui n'est pas dans la liste de l'endpoint est refusé avec une réponse `400 Bad Request` (les endpoints qui valident eux-mêmes le paramètre `sort` répondent `422` pour un tri hors liste). Une valeur de filtre au mauvais format peut être refusée en `422`.\n## Pagination\nLes listes de résultats de l'API sont paginées. La pagination est fixe : 20 éléments par page, quelle que soit la valeur d'un éventuel paramètre `per_page` (ignoré). Vous pouvez obtenir les différentes pages avec la query string `page`, default value `1`.\n\nLe nombre total d'éléments dans une liste est disponible dans le champ `meta.total`.\n\nExemple: `?page=2`\n"
+  description: "# Bienvenue sur l'API Ciklik. Vous pouvez l'utiliser pour accéder aux ressources de votre compte, ou lancer des actions de base.\n## API Endpoints\nThe base endpoint is https://{environment}.ciklik.co/api/v3\n## Authentification\nL'API s'authentifie par un jeton d'API Ciklik (jeton opaque, ce n'est pas un JWT) envoyé dans l'en-tête `Authorization: Bearer`.\n\nExemple :\n  ```curl\n  curl --location 'https://{environment}.ciklik.co/api/v3/whoiam' --header 'Authorization: Bearer <Ciklik Token>'\n  ```\n\nUne requête sans jeton ou avec un jeton invalide reçoit `401` ; un jeton valide qui n'a pas accès à la ressource reçoit `403`.\n## Request Limit\nLe nombre de requêtes est limité à 200 par minute, compté par adresse IP (toutes les requêtes émises depuis la même adresse IP partagent ce quota). Si la limite est atteinte, la réponse http sera `429 Too Many Requests`.\n## Filtres\nCertains endpoints de l'API prennent en charge le filtrage des résultats sur un ensemble spécifié de champs. Chaque endpoint qui prend en charge le filtrage énumérera les champs qui peuvent être filtrés. Plusieurs champs peuvent être combinés en utilisant un caractère esperluette &\n\nExemple: `/subscriptions?filter[activated]=1&filter[created_at_after]=2026-01-01&sort=-created_at`\n\nUn filtre ou un tri qui n'est pas dans la liste de l'endpoint est refusé avec une réponse `400 Bad Request` (les endpoints qui valident eux-mêmes le paramètre `sort` répondent `422` pour un tri hors liste). Une valeur de filtre au mauvais format peut être refusée en `422`.\n## Pagination\nLes listes de résultats de l'API sont paginées. 20 éléments par page par défaut ; le paramètre `per_page` (de 1 à 100) change la taille de la page : une valeur au-delà de 100 est ramenée à 100, une valeur illisible garde 20. Vous pouvez obtenir les différentes pages avec la query string `page`, default value `1`. Avec un `per_page` autre que 20, les liens de pagination (`links.next`, `links.prev`...) reprennent la requête entière (filtres, tri, `per_page`) ; à la taille par défaut, ils ne portent que `page`.\n\nLe nombre total d'éléments dans une liste est disponible dans le champ `meta.total`.\n\nExemple: `?page=2&per_page=100`\n## Dates\nLes dates des réponses sont en UTC, au format ISO 8601 (`2026-12-01T02:00:00.000000Z`). Les filtres de date `..._after` acceptent une date seule (`2026-12-01`, lue à minuit UTC) ou un instant ISO 8601 avec son décalage (`2026-12-01T02:00:00Z`, `2026-12-01T03:00:00+01:00`) : la borne est incluse, à la seconde. Les filtres `..._before` ne retiennent que la date : `filter[created_at_before]=2026-12-02` (ou `2026-12-02T15:00:00Z`) rend ce qui précède le 2 décembre à minuit UTC, borne exclue ; seul `/activities` lit l'instant entier dans `filter[created_at_before]`. Dans une URL, le `+` d'un décalage s'encode `%2B`.\n## Synchroniser les changements\nPour ne relire que ce qui a changé depuis la dernière synchronisation, `/subscriptions` et `/transactions` (comme `/orders`, `/customers`, `/addresses` et `/deliveries`) acceptent `filter[updated_at_after]` : gardez l'heure de début de votre passage précédent et demandez `?filter[updated_at_after]=<cette heure>&per_page=100`, en laissant le tri par défaut (par identifiant, stable d'une page à l'autre). Un remboursement fait après coup met à jour la transaction, qui ressort donc dans `/transactions`. Avec `sort=-updated_at`, les lignes mises à jour à la même seconde sont départagées par leur identifiant.\n"
 
 tags:
   - name: tenant
@@ -36,11 +36,13 @@ tags:
     description: Opérations liées aux erreurs de rebill
   - name: orders
     description: Opérations liées aux commandes
+  - name: activities
+    description: Journal d'activité du site (lecture seule)
 paths:
   /whoiam:
     get:
       summary: Récupérer les données de l'entité "Website"
-      description: Renvoie le site du jeton, enveloppé dans `data`. Le champ `metadata` contient toutes les clés de métadonnées du site, y compris celles qui n'ont pas été posées par l'API.
+      description: Renvoie le site du jeton, enveloppé dans `data`. Le champ `metadata` contient toutes les clés de métadonnées du site, y compris celles qui n'ont pas été posées par l'API. Un jeton en lecture seule ne reçoit que les métadonnées déclarées par le module (`module_version`, `supports_json_fingerprint`, `supports_payment_updates`, `prestashop_endpoint`, `store_shop_url`).
       tags:
         - tenant
       security:
@@ -262,9 +264,12 @@ paths:
             type: integer
         - name: per_page
           in: query
-          description: Ignoré. La pagination est fixe à 20 éléments par page.
+          description: Nombre d'éléments par page, de 1 à 100 (20 par défaut).
           schema:
             type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
       responses:
         200:
           description: Liste de produits récupérée avec succès
@@ -803,9 +808,11 @@ paths:
       description: |
         Permet de mettre à jour un abonnement, le résilier, le mettre en pause pour 1, 2 ou 3 mois, ou le relancer.
         L'adresse (`address_id`), le transporteur (`transporter`) et la déclinaison (`declinaison_id`) sont contrôlés avant toute écriture : une référence inconnue ou qui n'appartient pas au site répond 404 et l'abonnement n'est pas modifié.
-        Un paiement de l'abonnement en attente refuse aussi `next_billing` et `pause` (422 sur `next_billing`) avant toute écriture.
-        Les autres refus (422 sur `content`, par exemple) peuvent intervenir après l'application des changements qui les précèdent : n'envoyez qu'un changement par requête si vous avez besoin d'un résultat tout ou rien.
+        Un paiement de l'abonnement en attente refuse aussi `next_billing` et `pause` (422 sur `next_billing`) avant toute écriture, comme un `content` dont un produit est refusé (422 sur `content`).
+        Les autres refus peuvent intervenir après l'application des changements qui les précèdent : n'envoyez qu'un changement par requête si vous avez besoin d'un résultat tout ou rien.
         La réponse renvoie l'abonnement relu après les modifications, enveloppé dans `data`.
+
+        Jeton de l'extension WooCommerce (droit `subscriptions:write`, espace client de la boutique) : parmi les champs de cette page, seuls `next_billing`, `pause` et `months`, `active`, `interval` et `interval_count` sont lus, les autres sont ignorés. `interval` et `interval_count` vont ensemble (422 si l'un manque), avec une unité `day`, `week`, `month` ou `year` et un nombre de 1 à 999, et seulement sur un abonnement actif (422 sinon).
       parameters:
         - name: id
           in: path
@@ -862,7 +869,7 @@ paths:
                   description: "Modifier la date du prochain paiement (date postérieure à aujourd'hui). Refusé en 422 tant qu'un paiement de l'abonnement est en attente : commande en attente avec une relance programmée, ou paiement en cours de traitement chez la passerelle."
                 content:
                   type: array
-                  description: nouveau contenu de l'abonnement, via external_id
+                  description: "Nouveau contenu de l'abonnement, via external_id. Il remplace le contenu actuel. Refusé en 422 si aucun produit du site ne correspond (l'abonnement garde son contenu) ; sur un site PrestaShop, tout identifiant inconnu est refusé, ailleurs un identifiant inconnu est ignoré."
                   items:
                     type: object
                     required:
@@ -878,13 +885,16 @@ paths:
                       quantity:
                         type: integer
                         minimum: 1
+                        maximum: 9999
                         description: Quantité du produit
                       interval:
                         type: string
-                        description: Intervalle de renouvellement (`month`, `week` ou `day` attendus ; la valeur n'est pas contrôlée)
+                        enum: [day, week, month, year]
+                        description: Intervalle de renouvellement
                       interval_count:
                         type: integer
                         minimum: 1
+                        maximum: 999
                         description: Nombre d'intervalles
                     example:
                       external_id: "123"
@@ -893,10 +903,13 @@ paths:
                       interval_count: 1
                 interval:
                   type: string
-                  description: Nouvel intervalle de renouvellement (`month`, `week` ou `day`), lu seulement avec `interval_count`.
+                  enum: [day, week, month, year]
+                  description: Nouvel intervalle de renouvellement (`day`, `week`, `month` ou `year`, l'année comprise), lu seulement avec `interval_count`. Contrôlé pour le jeton de l'extension WooCommerce, pas pour le jeton historique.
                 interval_count:
                   type: integer
-                  description: Nouveau nombre d'intervalles, lu seulement avec `interval`.
+                  minimum: 1
+                  maximum: 999
+                  description: Nouveau nombre d'intervalles (1 à 999), lu seulement avec `interval`. Contrôlé pour le jeton de l'extension WooCommerce, pas pour le jeton historique.
                 upsells:
                   type: array
                   description: Produits complémentaires (PrestaShop) enregistrés dans l'empreinte du panier de l'abonnement.
@@ -1002,7 +1015,7 @@ paths:
       security:
         - bearerAuth: [ ]
       summary: Modifier la quantité d'un produit dans un abonnement
-      description: Met à jour la quantité d'un produit spécifique déjà rattaché à l'abonnement. Les produits avec personnalisation (customization hash) ne sont pas modifiables.
+      description: Met à jour la quantité d'un produit spécifique déjà rattaché à l'abonnement. Les produits avec personnalisation (customization hash) ne sont pas modifiables. Ouvert au jeton historique et au jeton de l'extension WooCommerce (droit `subscriptions:write`), pour les abonnements de son site seulement.
       parameters:
         - name: id
           in: path
@@ -1065,7 +1078,7 @@ paths:
       security:
         - bearerAuth: [ ]
       summary: Retirer un produit d'un abonnement
-      description: Retire un produit spécifique de l'abonnement. Impossible de retirer le dernier produit. Les produits avec personnalisation ne sont pas modifiables.
+      description: Retire un produit spécifique de l'abonnement. Impossible de retirer le dernier produit. Les produits avec personnalisation ne sont pas modifiables. Ouvert au jeton historique et au jeton de l'extension WooCommerce (droit `subscriptions:write`), pour les abonnements de son site seulement.
       parameters:
         - name: id
           in: path
@@ -1154,6 +1167,7 @@ paths:
                 price:
                   type: number
                   minimum: 0
+                  maximum: 100000
                   description: Prix HT du produit. **Obligatoire** si le produit n'existe pas encore en base et doit être créé. Ignoré si le produit existe déjà.
                 tax:
                   type: number
@@ -1208,7 +1222,7 @@ paths:
       security:
         - bearerAuth: [ ]
       summary: Récupérer une liste d'abonnement
-      description: Permet de récupérer une liste d'abonnements avec différents filtres et options de tri. Sans paramètre `sort`, la liste est triée par `id` croissant (plus ancien en premier).
+      description: Permet de récupérer une liste d'abonnements avec différents filtres et options de tri. Sans paramètre `sort`, la liste est triée par `id` croissant (plus ancien en premier). Pour ne relire que les abonnements modifiés depuis un instant, utilisez `filter[updated_at_after]` (voir « Synchroniser les changements »).
       parameters:
         - name: filter[activated]
           in: query
@@ -1243,11 +1257,11 @@ paths:
           example: "2023-01-01"
         - name: filter[updated_at_after]
           in: query
-          description: Filtre par date de mise à jour après la date spécifiée.
+          description: "Abonnements mis à jour à partir de cet instant (borne incluse) : date seule ou instant ISO 8601 avec décalage. La date de mise à jour bouge à chaque écriture sur l'abonnement : résiliation, date d'arrêt programmé (`auto_pause_at`), pause, changement de formule, de date de prochain paiement, d'adresse ou de transporteur."
           schema:
             type: string
-            format: date
-          example: "2023-01-01"
+            format: date-time
+          example: "2026-12-01T02:00:00Z"
         - name: filter[canceled_since_before]
           in: query
           description: Filtre par date d'annulation avant la date spécifiée.
@@ -1351,10 +1365,12 @@ paths:
           example: 1
         - name: sort
           in: query
-          description: "Trier les résultats (préfixer par - pour un tri descendant). Tri par défaut : `id` croissant."
+          description: "Trier les résultats (préfixer par - pour un tri descendant). Tri par défaut : `id` croissant. À valeur égale, l'identifiant départage dans le sens du tri : l'ordre est stable d'une page à l'autre."
           schema:
             type: string
             enum:
+              - id
+              - -id
               - plan_id
               - customer_id
               - canceled_at
@@ -1398,6 +1414,20 @@ paths:
               - -interval
               - -interval_count
           example: "-created_at"
+        - name: page
+          in: query
+          description: Numéro de la page
+          schema:
+            type: integer
+            default: 1
+        - name: per_page
+          in: query
+          description: Nombre d'éléments par page, de 1 à 100 (20 par défaut).
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
       responses:
         200:
           description: Liste de abonnements récupérée avec succès
@@ -2655,7 +2685,7 @@ paths:
           example: 123
         - name: filter[email]
           in: query
-          description: Filtrer par adresse e-mail de l'utilisateur.
+          description: Filtrer par adresse e-mail de l'utilisateur, sans tenir compte des majuscules.
           schema:
             type: string
           example: "user@example.com"
@@ -2923,11 +2953,11 @@ paths:
           example: "2023-01-01"
         - name: filter[updated_at_after]
           in: query
-          description: Filtrer par date de mise à jour après.
+          description: "Transactions mises à jour à partir de cet instant (borne incluse) : date seule ou instant ISO 8601 avec décalage. Un remboursement fait après coup met à jour la transaction (`refunded`, `amount_refunded`)."
           schema:
             type: string
-            format: date
-          example: "2023-01-01"
+            format: date-time
+          example: "2026-12-01T02:00:00Z"
         - name: filter[by_customer_uuid]
           in: query
           description: Filtrer par UUID du client.
@@ -2957,10 +2987,12 @@ paths:
           example: "card_declined"
         - name: sort
           in: query
-          description: "Trier les résultats (préfixer par - pour un tri descendant)"
+          description: "Trier les résultats (préfixer par - pour un tri descendant). Tri par défaut : `-id` (plus récent en premier). À valeur égale, l'identifiant départage dans le sens du tri."
           schema:
             type: string
             enum:
+              - id
+              - -id
               - order_id
               - gateway
               - transaction_id
@@ -2994,6 +3026,20 @@ paths:
               - -created_at
               - -updated_at
           example: "-created_at"
+        - name: page
+          in: query
+          description: Numéro de la page
+          schema:
+            type: integer
+            default: 1
+        - name: per_page
+          in: query
+          description: Nombre d'éléments par page, de 1 à 100 (20 par défaut).
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
       responses:
         200:
           description: Réponse réussie
@@ -3093,7 +3139,8 @@ paths:
                 amount:
                   type: number
                   minimum: 0.01
-                  description: Le montant à rembourser (numérique, minimum 0.01).
+                  maximum: 1000000
+                  description: Le montant à rembourser, de 0.01 à 1 000 000 ; nombre JSON ou chaîne de chiffres avec un point ou une virgule décimale (pas d'exposant comme `1e2`, pas de séparateur de milliers).
       responses:
         200:
           description: Réponse réussie
@@ -3451,6 +3498,190 @@ paths:
           description: L'erreur de rebill n'a pas été trouvée
         429:
           $ref: '#/components/responses/TooManyRequests'
+  /activities:
+    get:
+      operationId: listActivities
+      tags:
+        - activities
+      security:
+        - bearerAuth: [ ]
+      summary: Lire le journal d'activité
+      description: |
+        Journal d'activité du site, en lecture seule : une ligne par événement sur un abonnement, un bon de livraison, un client, une adresse ou un paiement (résiliation, reprise, pause, changement de la date d'arrêt programmé, changement de formule, changement de date de prochain paiement...). C'est l'historique que le panneau d'administration montre sur la fiche d'un client.
+
+        Un jeton en lecture seule suffit. Seules les lignes du site du jeton sont rendues.
+
+        **Pagination par curseur.** Le journal peut compter des millions de lignes : il n'y a ni total ni numéro de page. Suivez `links.next` (ou repassez `meta.next_cursor` dans le paramètre `cursor`, avec les mêmes filtres et le même tri) jusqu'à ce qu'il soit `null`. L'ordre ne bouge pas quand de nouvelles lignes arrivent pendant la lecture. Le paramètre `page` est sans effet.
+
+        **Synchroniser.** Pour ne lire que les nouveautés : `?filter[created_at_after]=<début du passage précédent>&sort=created_at&per_page=100`, puis `links.next` jusqu'au bout. Une ligne du journal n'est jamais modifiée après son écriture.
+
+        **Les événements utiles au suivi d'un abonnement** (`filter[name]`, plusieurs valeurs séparées par des virgules) :
+
+        | Événement | Ce qui s'est passé | Où lire le détail |
+        | --- | --- | --- |
+        | `cancel_subscription` | Résiliation (par le client, l'équipe ou l'API) | `author` |
+        | `auto_cancel_subscription` | Résiliation automatique après des impayés | |
+        | `restart_subscription` | Reprise d'un abonnement résilié | |
+        | `updated_subscription` | Un champ suivi de l'abonnement a changé | `changes` : `active`, `canceled_at`, `end_date`, `next_billing`, `auto_pause_at` (date d'arrêt programmé), `plan_id`, `grace_period`... |
+        | `enable_grace_subscription` / `disable_grace_subscription` | Mise en pause / fin de pause | `changes.grace_period`, `changes.next_billing` de la ligne `updated_subscription` voisine |
+        | `switch_plan_subscription` | Changement de formule programmé appliqué | Relire l'abonnement (`/subscriptions/{id}`) : la ligne ne porte pas l'ancienne formule |
+        | `change_choices_subscription`, `update_products_subscription` | Contenu de l'abonnement modifié | |
+        | `change_address_subscription`, `change_transporter_subscription` | Adresse ou transporteur modifié | |
+        | `postponed_rebill_subscription` | Renouvellement reporté | `changes.next_billing` |
+        | `created_subscription`, `deleted_subscription` | Création, suppression | |
+
+        La liste n'est pas fermée : d'autres noms existent (`updated_shippingbox`, `created_charge`, `updated_user`...) et de nouveaux peuvent apparaître. Un nom inconnu ne renvoie simplement aucune ligne.
+
+        **Ce qui n'est pas rendu.** L'identité de l'auteur (seulement son genre, `author`), les anciennes valeurs d'identité d'un client ou d'une adresse (nom, email, téléphone, adresse : lisez `/customers` et `/addresses` pour la valeur courante) et l'identifiant d'un moyen de paiement.
+      parameters:
+        - name: filter[name]
+          in: query
+          description: "Nom d'événement, ou plusieurs séparés par des virgules."
+          schema:
+            type: string
+            maxLength: 500
+            pattern: '^[a-z0-9_]+(,[a-z0-9_]+)*$'
+          example: "cancel_subscription,restart_subscription"
+        - name: filter[subject_type]
+          in: query
+          description: Genre d'objet concerné par l'événement.
+          schema:
+            type: string
+            enum:
+              - subscription
+              - shippingbox
+              - charge
+              - address
+              - declinaison
+              - user
+          example: "subscription"
+        - name: filter[subscription_uuid]
+          in: query
+          description: "UUID d'un abonnement du site : les événements de cet abonnement (y compris s'il a été supprimé depuis). Un abonnement inconnu ou d'un autre site ne renvoie aucune ligne."
+          schema:
+            type: string
+            maxLength: 255
+          example: "550e8400-e29b-41d4-a716-446655440000"
+        - name: filter[customer_id]
+          in: query
+          description: "UUID du client (`user_uuid` d'un abonnement, `cus_...`) : tous les événements qui le concernent (abonnements, bons, adresses, compte)."
+          schema:
+            type: string
+            maxLength: 255
+          example: "cus_AbCdEfGhIjKlMn"
+        - name: filter[created_at_after]
+          in: query
+          description: "Événements écrits à partir de cet instant (borne incluse) : date seule ou instant ISO 8601 avec décalage."
+          schema:
+            type: string
+            format: date-time
+          example: "2026-12-01T02:00:00Z"
+        - name: filter[created_at_before]
+          in: query
+          description: "Événements écrits avant cet instant (borne exclue) : date seule ou instant ISO 8601 avec décalage."
+          schema:
+            type: string
+            format: date-time
+          example: "2026-12-02T02:00:00Z"
+        - name: sort
+          in: query
+          description: "Ordre de lecture : `-created_at` (par défaut, plus récent en premier) ou `created_at`. À la même seconde, l'identifiant départage dans le sens du tri."
+          schema:
+            type: string
+            enum:
+              - created_at
+              - -created_at
+            default: "-created_at"
+        - name: per_page
+          in: query
+          description: Nombre d'éléments par page, de 1 à 100 (20 par défaut).
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: cursor
+          in: query
+          description: "Curseur de la page à lire : la valeur de `meta.next_cursor` (ou `meta.prev_cursor`) de la réponse précédente. Un curseur illisible répond 422."
+          schema:
+            type: string
+            maxLength: 500
+      responses:
+        200:
+          description: Page du journal d'activité
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ActivitySchema'
+                  links:
+                    type: object
+                    properties:
+                      first:
+                        type: 'null'
+                      last:
+                        type: 'null'
+                      prev:
+                        type: [string, 'null']
+                        description: Adresse de la page précédente, `null` sur la première.
+                      next:
+                        type: [string, 'null']
+                        description: Adresse de la page suivante (filtres, tri et `per_page` repris), `null` sur la dernière.
+                  meta:
+                    type: object
+                    properties:
+                      path:
+                        type: string
+                      per_page:
+                        type: integer
+                        example: 20
+                      next_cursor:
+                        type: [string, 'null']
+                      prev_cursor:
+                        type: [string, 'null']
+              example:
+                data:
+                  - id: 9731842
+                    name: updated_subscription
+                    subject_type: subscription
+                    subject_id: 48211
+                    subscription_uuid: "550e8400-e29b-41d4-a716-446655440000"
+                    user_uuid: "cus_AbCdEfGhIjKlMn"
+                    author: user
+                    api_token_name: null
+                    changes:
+                      auto_pause_at:
+                        from: "2027-04-25T23:59:59+00:00"
+                        to: "2027-01-08T00:00:00+00:00"
+                    created_at: "2026-12-01T10:12:44.000000Z"
+                links:
+                  first: null
+                  last: null
+                  prev: null
+                  next: "https://app.ciklik.co/api/v3/activities?per_page=20&cursor=eyJjcmVhdGVkX2F0Ijoi..."
+                meta:
+                  path: "https://app.ciklik.co/api/v3/activities"
+                  per_page: 20
+                  next_cursor: "eyJjcmVhdGVkX2F0Ijoi..."
+                  prev_cursor: null
+        400:
+          description: Filtre inconnu
+        401:
+          description: Authentification requise (jeton absent ou invalide)
+        403:
+          description: Accès interdit
+        422:
+          description: Erreur de validation (tri hors liste, date ou curseur illisible)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationError'
+        429:
+          $ref: '#/components/responses/TooManyRequests'
 components:
   securitySchemes:
     bearerAuth:
@@ -3475,7 +3706,7 @@ components:
         example: 60
   responses:
     TooManyRequests:
-      description: Limite de débit atteinte (200 requêtes par minute, comptées par adresse IP).
+      description: Limite de débit atteinte (400 requêtes par minute, comptées par jeton).
       headers:
         X-RateLimit-Limit:
           $ref: '#/components/headers/X-RateLimit-Limit'
@@ -4027,10 +4258,15 @@ components:
           description: Facultative.
         id_category:
           type: integer
+          maximum: 2147483647
         quantity:
           type: integer
+          minimum: -2147483648
+          maximum: 2147483647
         price:
           type: number
+          minimum: -100000000000000
+          maximum: 100000000000000
         tax:
           type: number
           enum:
@@ -4101,10 +4337,15 @@ components:
           description: Facultative. Recopiée dans la description courte et la meta description du produit.
         id_category:
           type: integer
+          maximum: 2147483647
         quantity:
           type: integer
+          minimum: -2147483648
+          maximum: 2147483647
         price:
           type: number
+          minimum: -100000000000000
+          maximum: 100000000000000
         tax:
           type: number
           enum:
@@ -4678,6 +4919,26 @@ components:
         external_fingerprint:
           type: string
           description: Emprinte de l'abonnement.
+        advance_renewal:
+          type: object
+          description: Présent seulement pour une formule en reconduction par échéance d'avance (absent pour toute autre formule).
+          properties:
+            engagement_fulfilled:
+              type: boolean
+              description: Toutes les échéances de l'engagement sont payées.
+            no_renewal:
+              type: boolean
+              description: Abonnement marqué « sans reconduction » (il s'arrête à la fin de sa dernière période payée).
+            next_order_date:
+              type: [string, 'null']
+              format: date
+              description: Date de la prochaine échéance.
+            next_order_total:
+              type: [number, 'null']
+              description: Montant TTC de la prochaine échéance.
+            stop_url:
+              type: [string, 'null']
+              description: Lien signé d'arrêt de l'abonnement, valable pour la prochaine échéance. Null avant la fin de l'engagement, et toujours null pour un jeton en lecture seule (seuls un jeton « * » ou un droit subscriptions:write le reçoivent).
         content:
           type: array
           description: Contenu détaillé de l'abonnement.
@@ -4884,6 +5145,50 @@ components:
         totalTransactionsSuccess:
           type: integer
           description: Total des transactions réussies.
+    ActivitySchema:
+      type: object
+      description: Une ligne du journal d'activité. Tous les champs sont toujours présents, certains peuvent être null.
+      properties:
+        id:
+          type: integer
+          description: Identifiant de la ligne
+        name:
+          type: string
+          description: "Nom de l'événement (`cancel_subscription`, `updated_subscription`...)"
+        subject_type:
+          type: [string, 'null']
+          description: Genre d'objet concerné
+          enum: [subscription, shippingbox, charge, address, declinaison, user, null]
+        subject_id:
+          type: integer
+          description: "Identifiant interne de l'objet concerné (pour un abonnement, préférez `subscription_uuid`)"
+        subscription_uuid:
+          type: [string, 'null']
+          description: "UUID de l'abonnement quand l'événement porte sur un abonnement, sinon null"
+        user_uuid:
+          type: string
+          description: "UUID du client concerné (le `user_uuid` des abonnements)"
+        author:
+          type: string
+          description: "Qui a fait l'action : `customer` (le client, depuis son espace), `user` (un membre de l'équipe, depuis le panneau d'administration), `api` (un jeton d'API ou la boutique) ou `system` (traitement automatique)."
+          enum: [customer, user, api, system]
+        api_token_name:
+          type: [string, 'null']
+          description: "Nom du jeton d'API quand `author` vaut `api`"
+        changes:
+          type: [object, 'null']
+          description: "Champs suivis qui ont changé, chacun avec son ancienne (`from`) et sa nouvelle (`to`) valeur. Null quand l'événement ne porte pas de changement de champ."
+          additionalProperties:
+            type: object
+            properties:
+              from:
+                type: [string, number, boolean, 'null']
+              to:
+                type: [string, number, boolean, 'null']
+        created_at:
+          type: string
+          format: date-time
+          description: Instant de l'événement (UTC)
     RebillErrorLogsSchema:
       type: object
       description: Schéma de données pour une erreur de rebill. Tous les champs sont toujours présents, mais certains peuvent être null selon le type d'erreur.
