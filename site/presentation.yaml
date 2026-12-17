@@ -1,0 +1,36 @@
+# Présentation de la doc publiée : noms affichés des rubriques et regroupement
+# du menu. La spec openapi.yaml (copiée depuis l'application) n'est pas modifiée :
+# ces réglages sont ajoutés au document servi par le site, au moment du build.
+#
+# Un tag présent dans la spec mais absent d'ici est rangé dans « Autres » et
+# signalé au build ; un tag listé ici mais absent de la spec fait échouer le build.
+
+title: API Ciklik v3
+
+tags:
+  tenant: Site et installation
+  products: Produits
+  customers: Clients
+  addresses: Adresses
+  subscriptions: Abonnements
+  deliveries: Bons de livraison
+  orders: Commandes
+  transactions: Transactions
+  rebill-errors: Erreurs de renouvellement
+  webhooks: Webhooks
+  activities: Journal d'activité
+  kpis: Indicateurs
+
+groups:
+  - name: Compte
+    tags: [tenant]
+  - name: Catalogue
+    tags: [products]
+  - name: Clients et adresses
+    tags: [customers, addresses]
+  - name: Abonnements et livraisons
+    tags: [subscriptions, deliveries]
+  - name: Commandes et paiements
+    tags: [orders, transactions, rebill-errors]
+  - name: Suivi et intégration
+    tags: [webhooks, activities, kpis]

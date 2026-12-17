@@ -1,0 +1,255 @@
+/* Thème Ciklik pour la référence Scalar. Couleurs et polices de ciklik.co. */
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('./fonts/inter-latin-ext-wght-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('./fonts/inter-latin-wght-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Gabarito';
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url('./fonts/gabarito-latin-wght-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  src: url('./fonts/jetbrains-mono-latin-wght-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  --ck-marine: #1d2679;
+  --ck-nuit: #161b4d;
+  --ck-corail: #ff5067;
+  --ck-corail-action: #d92f48;
+  --ck-corail-clair: #ff8a9b;
+  --ck-marine-200: #9aa1dc;
+  --ck-marine-50: #f5f6fb;
+  --ck-ink: #141a4a;
+  --ck-muted: #5a5f86;
+  --ck-line: #dde0f3;
+  --ck-noir: #08091a;
+  --ck-noir-2: #11132b;
+  --ck-noir-3: #1a1d3d;
+  --ck-ligne-noir: #262a52;
+  --ck-muted-noir: #a3a8cf;
+
+  --scalar-custom-header-height: 56px;
+  --scalar-font: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --scalar-font-code: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+  --scalar-radius: 6px;
+  --scalar-radius-lg: 10px;
+  --scalar-radius-xl: 16px;
+}
+
+.light-mode {
+  color-scheme: light;
+  --scalar-color-1: var(--ck-ink);
+  --scalar-color-2: var(--ck-muted);
+  --scalar-color-3: #747aa3;
+  --scalar-color-accent: var(--ck-marine);
+  --scalar-link-color: var(--ck-marine);
+  --scalar-link-color-hover: var(--ck-corail-action);
+  --scalar-background-1: #ffffff;
+  --scalar-background-2: var(--ck-marine-50);
+  --scalar-background-3: #e9ebf6;
+  --scalar-background-accent: rgba(29, 38, 121, 0.07);
+  --scalar-border-color: var(--ck-line);
+  --scalar-button-1: var(--ck-corail-action);
+  --scalar-button-1-hover: #bf2238;
+  --scalar-button-1-color: #ffffff;
+  --scalar-color-green: #187a50;
+  --scalar-color-red: var(--ck-corail-action);
+  --scalar-color-blue: var(--ck-marine);
+  --scalar-color-purple: #5b4fd6;
+  --scalar-color-orange: #b75a00;
+  --scalar-color-yellow: #8a6a00;
+  --scalar-scrollbar-color: rgba(20, 26, 74, 0.18);
+  --scalar-scrollbar-color-active: rgba(20, 26, 74, 0.32);
+  --ck-logo-ink: var(--ck-marine);
+}
+
+.dark-mode {
+  color-scheme: dark;
+  --scalar-color-1: #f4f5f9;
+  --scalar-color-2: var(--ck-muted-noir);
+  --scalar-color-3: #7f84ad;
+  --scalar-color-accent: var(--ck-corail-clair);
+  --scalar-link-color: var(--ck-corail-clair);
+  --scalar-link-color-hover: #ffb3be;
+  --scalar-background-1: var(--ck-noir);
+  --scalar-background-2: var(--ck-noir-2);
+  --scalar-background-3: var(--ck-noir-3);
+  --scalar-background-accent: rgba(255, 138, 155, 0.1);
+  --scalar-border-color: var(--ck-ligne-noir);
+  --scalar-button-1: var(--ck-corail);
+  --scalar-button-1-hover: var(--ck-corail-clair);
+  --scalar-button-1-color: var(--ck-noir);
+  --scalar-color-green: #4cc38a;
+  --scalar-color-red: var(--ck-corail-clair);
+  --scalar-color-blue: var(--ck-marine-200);
+  --scalar-color-purple: #a79bff;
+  --scalar-color-orange: #ffaa5c;
+  --scalar-color-yellow: #ffd166;
+  --scalar-scrollbar-color: rgba(255, 255, 255, 0.16);
+  --scalar-scrollbar-color-active: rgba(255, 255, 255, 0.3);
+  --ck-logo-ink: #ffffff;
+}
+
+.light-mode .t-doc__sidebar,
+.light-mode .sidebar {
+  --scalar-sidebar-background-1: var(--ck-marine-50);
+  --scalar-sidebar-item-hover-background: #e9ebf6;
+  --scalar-sidebar-item-active-background: rgba(29, 38, 121, 0.09);
+  --scalar-sidebar-color-1: var(--ck-ink);
+  --scalar-sidebar-color-2: var(--ck-muted);
+  --scalar-sidebar-color-active: var(--ck-marine);
+  --scalar-sidebar-border-color: var(--ck-line);
+  --scalar-sidebar-search-background: #ffffff;
+  --scalar-sidebar-search-border-color: var(--ck-line);
+  --scalar-sidebar-search-color: var(--ck-muted);
+}
+
+.dark-mode .t-doc__sidebar,
+.dark-mode .sidebar {
+  --scalar-sidebar-background-1: var(--ck-noir-2);
+  --scalar-sidebar-item-hover-background: var(--ck-noir-3);
+  --scalar-sidebar-item-active-background: rgba(255, 138, 155, 0.12);
+  --scalar-sidebar-color-1: #f4f5f9;
+  --scalar-sidebar-color-2: var(--ck-muted-noir);
+  --scalar-sidebar-color-active: var(--ck-corail-clair);
+  --scalar-sidebar-border-color: var(--ck-ligne-noir);
+  --scalar-sidebar-search-background: var(--ck-noir);
+  --scalar-sidebar-search-border-color: var(--ck-ligne-noir);
+  --scalar-sidebar-search-color: var(--ck-muted-noir);
+}
+
+/* Titres dans la police d'affichage de Ciklik. */
+.scalar-app h1,
+.scalar-app .section-header,
+.scalar-app .section-header-label {
+  font-family: 'Gabarito', var(--scalar-font);
+  letter-spacing: -0.01em;
+}
+
+/* Tableaux de l'introduction : la première colonne (le libellé) ne se coupe pas au milieu d'un mot. */
+.scalar-app table th:first-child,
+.scalar-app table td:first-child {
+  min-width: 9.5em;
+}
+
+/* En-tête du site, au-dessus de la référence. */
+body {
+  margin: 0;
+  background: var(--scalar-background-1, #ffffff);
+}
+
+.ck-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  height: var(--scalar-custom-header-height);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 20px;
+  background: var(--scalar-background-1, #ffffff);
+  border-bottom: 1px solid var(--scalar-border-color, var(--ck-line));
+  font-family: var(--scalar-font);
+  color: var(--scalar-color-1, var(--ck-ink));
+}
+
+.ck-header::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--ck-marine) 0%, var(--ck-marine) 60%, var(--ck-corail) 100%);
+  opacity: 0.9;
+}
+
+.ck-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ck-logo-ink, var(--ck-marine));
+  text-decoration: none;
+}
+
+.ck-brand svg {
+  height: 24px;
+  width: auto;
+  display: block;
+}
+
+.ck-badge {
+  font-family: 'Gabarito', var(--scalar-font);
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1;
+  padding: 5px 9px;
+  border-radius: 999px;
+  color: #ffffff;
+  background: var(--ck-marine);
+}
+
+.dark-mode .ck-badge {
+  color: var(--ck-noir);
+  background: var(--ck-corail-clair);
+}
+
+.ck-spacer {
+  flex: 1;
+}
+
+.ck-links {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font-size: 14px;
+}
+
+.ck-links a {
+  color: var(--scalar-color-2, var(--ck-muted));
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.ck-links a:hover,
+.ck-links a:focus-visible {
+  color: var(--scalar-color-1, var(--ck-ink));
+}
+
+@media (max-width: 640px) {
+  :root {
+    --scalar-custom-header-height: 48px;
+  }
+  .ck-header {
+    padding: 0 14px;
+  }
+  .ck-brand svg {
+    height: 20px;
+  }
+  .ck-links .ck-hide-mobile {
+    display: none;
+  }
+}

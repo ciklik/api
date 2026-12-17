@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{TITLE}}</title>
+    <meta name="description" content="Documentation de l'API REST v3 de Ciklik : abonnements, commandes, clients, livraisons, transactions et webhooks, avec exemples et essai des requêtes." />
+    <meta name="theme-color" content="#1d2679" />
+    <link rel="icon" href="./assets/favicon-32.png" sizes="32x32" />
+    <link rel="icon" href="./assets/favicon-192.png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png" />
+    <link rel="preload" href="./fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="./theme.css?v={{VERSION}}" />
+    <script src="./redirections.js?v={{VERSION}}"></script>
+  </head>
+  <body>
+    <header class="ck-header">
+      <a class="ck-brand" href="./" aria-label="Ciklik, documentation de l'API">
+        {{LOGO}}
+        <span class="ck-badge">API v3</span>
+      </a>
+      <span class="ck-spacer"></span>
+      <nav class="ck-links" aria-label="Liens">
+        <a class="ck-hide-mobile" href="./openapi.yaml" download>Spec OpenAPI</a>
+        <a href="https://www.ciklik.co/" rel="noopener">ciklik.co</a>
+      </nav>
+    </header>
+
+    <div id="app"></div>
+
+    <noscript>
+      <p style="padding: 24px; font-family: system-ui, sans-serif">
+        Cette documentation a besoin de JavaScript. La spécification brute est disponible ici :
+        <a href="./openapi.yaml">openapi.yaml</a>.
+      </p>
+    </noscript>
+
+    <script src="./vendor/scalar.js?v={{VERSION}}"></script>
+    <script>
+      Scalar.createApiReference('#app', {
+        url: './openapi.json?v={{VERSION}}',
+        theme: 'none',
+        layout: 'modern',
+        localization: { locale: 'fr' },
+        darkMode: window.matchMedia('(prefers-color-scheme: dark)').matches,
+        // Les essais partent du navigateur directement vers l'API Ciklik,
+        // qui autorise les appels d'une autre origine : aucun proxy tiers.
+        proxyUrl: '',
+        persistAuth: false,
+        servers: [
+          { url: 'https://app.ciklik.co/api/v3', description: 'Production' },
+          { url: 'https://demonstration.ciklik.co/api/v3', description: 'Démonstration' },
+        ],
+        authentication: { preferredSecurityScheme: 'bearerAuth' },
+        telemetry: false,
+        agent: { disabled: true },
+        hideClientButton: true,
+        showDeveloperTools: 'never',
+        documentDownloadType: 'both',
+        defaultHttpClient: { targetKey: 'shell', clientKey: 'curl' },
+        hiddenClients: {{HIDDEN_CLIENTS}},
+        favicon: './assets/favicon-32.png',
+        metaData: { title: '{{TITLE}}' },
+      })
+    </script>
+  </body>
+</html>
