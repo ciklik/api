@@ -10,14 +10,16 @@ servers:
           - demonstration # URL de Test/Démonstration
 info:
   title: Ciklik API
-  version: 1.0.0
-  description: "# Bienvenue sur l'API Ciklik. Vous pouvez l'utiliser pour accéder aux ressources de votre compte, ou lancer des actions de base.\n## API Endpoints\nThe base endpoint is https://{environment}.ciklik.co/api/v3\n## Authentification\nL'API s'authentifie par un jeton d'API Ciklik (jeton opaque, ce n'est pas un JWT) envoyé dans l'en-tête `Authorization: Bearer`.\n\nExemple :\n  ```curl\n  curl --location 'https://{environment}.ciklik.co/api/v3/whoiam' --header 'Authorization: Bearer <Ciklik Token>'\n  ```\n\nUne requête sans jeton ou avec un jeton invalide reçoit `401` ; un jeton valide qui n'a pas accès à la ressource reçoit `403`.\n## Request Limit\nLe nombre de requêtes est limité à 400 par minute, compté par jeton d'API (deux jetons ne partagent pas ce quota). Certaines routes ont une limite propre, indiquée dans leur description. Si la limite est atteinte, la réponse http sera `429 Too Many Requests`.\n## Filtres\nCertains endpoints de l'API prennent en charge le filtrage des résultats sur un ensemble spécifié de champs. Chaque endpoint qui prend en charge le filtrage énumérera les champs qui peuvent être filtrés. Plusieurs champs peuvent être combinés en utilisant un caractère esperluette &\n\nExemple: `/subscriptions?filter[activated]=1&filter[created_at_after]=2026-01-01&sort=-created_at`\n\nUn filtre ou un tri qui n'est pas dans la liste de l'endpoint est refusé avec une réponse `400 Bad Request` (les endpoints qui valident eux-mêmes le paramètre `sort` répondent `422` pour un tri hors liste). Une valeur de filtre au mauvais format peut être refusée en `422`.\n## Pagination\nLes listes de résultats de l'API sont paginées. 20 éléments par page par défaut ; le paramètre `per_page` (de 1 à 100) change la taille de la page : une valeur au-delà de 100 est ramenée à 100, une valeur illisible garde 20. Vous pouvez obtenir les différentes pages avec la query string `page`, default value `1`. Avec un `per_page` autre que 20, les liens de pagination (`links.next`, `links.prev`...) reprennent la requête entière (filtres, tri, `per_page`) ; à la taille par défaut, ils ne portent que `page`.\n\nLe nombre total d'éléments dans une liste est disponible dans le champ `meta.total`.\n\nExemple: `?page=2&per_page=100`\n## Dates\nLes dates des réponses sont en UTC, au format ISO 8601 (`2026-12-01T02:00:00.000000Z`). Les filtres de date `..._after` acceptent une date seule (`2026-12-01`, lue à minuit UTC) ou un instant ISO 8601 avec son décalage (`2026-12-01T02:00:00Z`, `2026-12-01T03:00:00+01:00`) : la borne est incluse, à la seconde. Les filtres `..._before` ne retiennent que la date : `filter[created_at_before]=2026-12-02` (ou `2026-12-02T15:00:00Z`) rend ce qui précède le 2 décembre à minuit UTC, borne exclue ; seul `/activities` lit l'instant entier dans `filter[created_at_before]`. Dans une URL, le `+` d'un décalage s'encode `%2B`.\n## Synchroniser les changements\nPour ne relire que ce qui a changé depuis la dernière synchronisation, `/subscriptions` et `/transactions` (comme `/orders`, `/customers`, `/addresses` et `/deliveries`) acceptent `filter[updated_at_after]` : gardez l'heure de début de votre passage précédent et demandez `?filter[updated_at_after]=<cette heure>&per_page=100`, en laissant le tri par défaut (par identifiant, stable d'une page à l'autre). Un remboursement fait après coup met à jour la transaction, qui ressort donc dans `/transactions`. Avec `sort=-updated_at`, les lignes mises à jour à la même seconde sont départagées par leur identifiant.\n"
+  version: 1.1.0
+  description: "# Bienvenue sur l'API Ciklik. Vous pouvez l'utiliser pour accéder aux ressources de votre compte, ou lancer des actions de base.\n## API Endpoints\nThe base endpoint is https://{environment}.ciklik.co/api/v3\n## Authentification\nL'API s'authentifie par un jeton d'API Ciklik (jeton opaque, ce n'est pas un JWT) envoyé dans l'en-tête `Authorization: Bearer`.\n\nExemple :\n  ```curl\n  curl --location 'https://{environment}.ciklik.co/api/v3/whoiam' --header 'Authorization: Bearer <Ciklik Token>'\n  ```\n\nUne requête sans jeton ou avec un jeton invalide reçoit `401` ; un jeton valide qui n'a pas accès à la ressource reçoit `403`.\n## Request Limit\nLe nombre de requêtes est limité à 400 par minute, compté par jeton d'API (deux jetons ne partagent pas ce quota). Certaines routes ont une limite propre, indiquée dans leur description. Si la limite est atteinte, la réponse http sera `429 Too Many Requests`.\n## Filtres\nCertains endpoints de l'API prennent en charge le filtrage des résultats sur un ensemble spécifié de champs. Chaque endpoint qui prend en charge le filtrage énumérera les champs qui peuvent être filtrés. Plusieurs champs peuvent être combinés en utilisant un caractère esperluette &\n\nExemple: `/subscriptions?filter[activated]=1&filter[created_at_after]=2026-01-01&sort=-created_at`\n\nUn filtre ou un tri qui n'est pas dans la liste de l'endpoint est refusé avec une réponse `400 Bad Request` (les endpoints qui valident eux-mêmes le paramètre `sort` répondent `422` pour un tri hors liste). Une valeur de filtre au mauvais format peut être refusée en `422`.\n## Pagination\nLes listes de résultats de l'API sont paginées. 20 éléments par page par défaut ; le paramètre `per_page` (de 1 à 100) change la taille de la page : une valeur au-delà de 100 est ramenée à 100, une valeur illisible garde 20. Vous pouvez obtenir les différentes pages avec la query string `page`, default value `1`. Avec un `per_page` autre que 20, les liens de pagination (`links.next`, `links.prev`...) reprennent la requête entière (filtres, tri, `per_page`) ; à la taille par défaut, ils ne portent que `page`.\n\nLe nombre total d'éléments dans une liste est disponible dans le champ `meta.total`.\n\nExemple: `?page=2&per_page=100`\n## Dates\nLes dates des réponses sont en UTC, au format ISO 8601 (`2026-12-01T02:00:00.000000Z`). Les filtres de date `..._after` acceptent une date seule (`2026-12-01`, lue à minuit UTC) ou un instant ISO 8601 avec son décalage (`2026-12-01T02:00:00Z`, `2026-12-01T03:00:00+01:00`) : la borne est incluse, à la seconde. Les filtres `..._before` ne retiennent que la date : `filter[created_at_before]=2026-12-02` (ou `2026-12-02T15:00:00Z`) rend ce qui précède le 2 décembre à minuit UTC, borne exclue ; seul `/activities` lit l'instant entier dans `filter[created_at_before]`. Tous les filtres de date (`..._after` et `..._before`, sur toutes les ressources) acceptent aussi un timestamp Unix entier, en secondes, de 9 ou 10 chiffres (`filter[created_at_before]=1797375600`) : la borne est alors lue à la seconde près, en UTC, et garde son sens (incluse pour `_after`, exclue pour `_before`, sauf les filtres `_before` qui incluent déjà leur borne : `next_billing_before`, `canceled_since_before`, `engaged_before`, `end_date_before`, `next_try_before` et `created_at_before` de `/rebill-errors`). C'est la façon de borner un jour d'un autre fuseau, Paris par exemple. Dans une URL, le `+` d'un décalage s'encode `%2B`.\n## Montants\nLes routes d'agrégat ajoutées en 1.1.0 (`/orders/summary`, `/orders/payment-failures`, `/subscriptions/forecast`) et `/coupons` rendent les montants en nombres JSON à deux décimales, dans l'unité principale de la devise (`29.9` pour 29,90 €), toujours avec leur devise ; un total n'additionne jamais deux devises. Les montants de `/orders` et des autres routes gardent leur format historique, inchangé.\n## Routes d'agrégat\nLes totaux et prévisions (`/orders/summary`, `/orders/payment-failures`, `/subscriptions/summary`, `/subscriptions/forecast`) refusent un filtre inconnu par la même réponse `400 Bad Request` que les listes. Leurs filtres reprennent ceux de la liste correspondante, mêmes noms et même sens.\n## Synchroniser les changements\nPour ne relire que ce qui a changé depuis la dernière synchronisation, `/subscriptions` et `/transactions` (comme `/orders`, `/customers`, `/addresses` et `/deliveries`) acceptent `filter[updated_at_after]` : gardez l'heure de début de votre passage précédent et demandez `?filter[updated_at_after]=<cette heure>&per_page=100`, en laissant le tri par défaut (par identifiant, stable d'une page à l'autre). Un remboursement fait après coup met à jour la transaction, qui ressort donc dans `/transactions`. Avec `sort=-updated_at`, les lignes mises à jour à la même seconde sont départagées par leur identifiant.\n"
 
 tags:
   - name: tenant
     description: Opérations liées à l'entité "Website".
   - name: products
     description: Opérations liées aux produits
+  - name: coupons
+    description: Coupons du site, en lecture
   - name: webhooks
     description: |
       Opérations liées aux webhooks : enregistrement de l'adresse appelée pour chaque évènement, derniers contenus envoyés, journal des envois et renvoi. La forme de chaque contenu envoyé est décrite dans la section Webhooks.
@@ -2101,6 +2103,140 @@ paths:
           description: Élément du bon de livraison non trouvé, ou appartenant à un autre site
         429:
           $ref: '#/components/responses/TooManyRequests'
+  /coupons:
+    get:
+      operationId: listCoupons
+      summary: Lister les coupons
+      description: |
+        Coupons du site, du plus récent au plus ancien, paginés comme les autres listes (`per_page` de 1 à 100). L'état suit le panneau d'administration : `active` (utilisable), `exhausted` (plafond d'utilisations atteint), `expired` (date de fin passée).
+      tags:
+        - coupons
+      security:
+        - bearerAuth: [ ]
+      parameters:
+        - name: filter[code]
+          in: query
+          description: Début du code, sans tenir compte de la casse
+          schema:
+            type: string
+            maxLength: 100
+          example: "NOEL"
+        - name: filter[state]
+          in: query
+          description: État du coupon ; sans ce filtre, tous les coupons
+          schema:
+            type: string
+            enum:
+              - active
+              - exhausted
+              - expired
+        - name: filter[created_at_after]
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: filter[created_at_before]
+          in: query
+          schema:
+            type: string
+            format: date-time
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum:
+              - created_at
+              - -created_at
+              - redeem_by
+              - -redeem_by
+              - times_redeemed
+              - -times_redeemed
+        - name: per_page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        200:
+          description: Page de coupons
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                        code:
+                          type: string
+                          description: Code saisi par la cliente ; c'est la valeur `coupon.uuid` des commandes
+                        discount_percent:
+                          type: [number, "null"]
+                          description: Remise en pourcentage (10 pour 10 %), ou null pour une remise en montant
+                        discount_amount:
+                          type: [number, "null"]
+                          description: Remise en montant TTC, dans la devise du site, ou null pour une remise en pourcentage
+                        duration:
+                          type: string
+                          enum:
+                            - once
+                            - repeating
+                        duration_in_orders:
+                          type: [integer, "null"]
+                          description: Nombre de commandes remisées pour une durée repeating
+                        redeem_by:
+                          type: [string, "null"]
+                          format: date-time
+                          description: Date de fin, en UTC au format ISO 8601 comme toutes les dates (null sans date de fin)
+                        max_redemptions:
+                          type: integer
+                        times_redeemed:
+                          type: integer
+                        state:
+                          type: string
+                          enum:
+                            - active
+                            - exhausted
+                            - expired
+                        available_everywhere:
+                          type: boolean
+                        only_subscribers:
+                          type: boolean
+                        minimum_amount:
+                          type: [number, "null"]
+                        plans:
+                          type: array
+                          description: Formules visées (vide si aucune restriction de formule)
+                          items:
+                            type: object
+                            properties:
+                              uuid:
+                                type: string
+                              name:
+                                type: string
+                        created_at:
+                          type: string
+                          format: date-time
+                  links:
+                    type: object
+                  meta:
+                    type: object
+        401:
+          description: Authentification requise (jeton absent ou invalide)
+        422:
+          description: Filtre ou tri invalide
+        429:
+          $ref: '#/components/responses/TooManyRequests'
   /orders:
     get:
       tags:
@@ -2136,19 +2272,13 @@ paths:
         - name: filter[status]
           in: query
           description: >-
-            Filtrer par statut de la commande. in_process : paiement en attente de la réponse de la passerelle, par
-            exemple un renouvellement Mollie dont l'issue n'est pas encore confirmée.
+            Filtrer par statut de la commande, une ou plusieurs valeurs séparées par des virgules (canceled, completed,
+            failed, in_creation, in_process, pending, need_action, withdrawal_requested). in_process : paiement en
+            attente de la réponse de la passerelle, par exemple un renouvellement Mollie dont l'issue n'est pas encore
+            confirmée.
           schema:
             type: string
-            enum:
-              - canceled
-              - completed
-              - failed
-              - in_creation
-              - in_process
-              - pending
-              - need_action
-          example: "pending"
+          example: "pending,need_action"
         - name: filter[subscription_uuid]
           in: query
           description: Filtrer par UUID de l'abonnement
@@ -2226,22 +2356,12 @@ paths:
           example: "550e8400-e29b-41d4-a716-446655440000"
         - name: filter[source]
           in: query
-          description: Filtrer par source de la commande
+          description: >-
+            Filtrer par source de la commande, une ou plusieurs valeurs séparées par des virgules (utm, referral, regain,
+            retry, renew, backend, unsub_voucher, unsub_postpone, reactivation_offer, followup, gift_conversion)
           schema:
             type: string
-            enum:
-              - utm
-              - referral
-              - regain
-              - retry
-              - renew
-              - backend
-              - unsub_voucher
-              - unsub_postpone
-              - reactivation_offer
-              - followup
-              - gift_conversion
-          example: "utm"
+          example: "renew,retry"
         - in: query
           name: sort
           description: "Trier les résultats (préfixer par - pour un tri descendant)"
@@ -2314,6 +2434,623 @@ paths:
           description: Accès interdit
         401:
           description: Authentification requise (jeton absent ou invalide)
+        429:
+          $ref: '#/components/responses/TooManyRequests'
+  /subscriptions/summary:
+    get:
+      operationId: getSubscriptionsSummary
+      summary: Comptes des abonnements
+      description: |
+        Nombre d'abonnements retenus par les filtres, puis parmi eux les actifs (`active`, pauses comprises) et les actifs en pause (`paused`), en une seule réponse, sans pagination. Filtres de `GET /subscriptions`, exactement : mêmes noms, même sens, mêmes formats (timestamp Unix compris, voir « Dates »). Sans filtre, tous les abonnements du site ; les abonnements supprimés ne comptent pas.
+
+        Exemples : abonnements créés sur une période, `filter[created_at_after]=1793487600&filter[created_at_before]=1796079600` ; arrêtés sur une période, `filter[canceled_since_after]=…&filter[canceled_since_before]=…` (borne de fin incluse). Pour comparer à la période précédente, un second appel avec ses bornes.
+      tags:
+        - subscriptions
+      security:
+        - bearerAuth: [ ]
+      parameters:
+        - name: filter[activated]
+          in: query
+          description: Filtre par abonnements activés.
+          schema:
+            type: boolean
+        - name: filter[canceled]
+          in: query
+          description: Filtre par abonnements annulés.
+          schema:
+            type: boolean
+        - name: filter[created_at_before]
+          in: query
+          description: Filtre par date de création avant la date spécifiée.
+          schema:
+            type: string
+            format: date
+          example: "2023-01-01"
+        - name: filter[created_at_after]
+          in: query
+          description: Filtre par date de création après la date spécifiée.
+          schema:
+            type: string
+            format: date
+          example: "2023-01-01"
+        - name: filter[updated_at_before]
+          in: query
+          description: Filtre par date de mise à jour avant la date spécifiée.
+          schema:
+            type: string
+            format: date
+          example: "2023-01-01"
+        - name: filter[updated_at_after]
+          in: query
+          description: "Abonnements mis à jour à partir de cet instant (borne incluse) : date seule ou instant ISO 8601 avec décalage. La date de mise à jour bouge à chaque écriture sur l'abonnement : résiliation, date d'arrêt programmé (`auto_pause_at`), pause, changement de formule, de date de prochain paiement, d'adresse ou de transporteur."
+          schema:
+            type: string
+            format: date-time
+          example: "2026-12-01T02:00:00Z"
+        - name: filter[canceled_since_before]
+          in: query
+          description: Filtre par date d'annulation avant la date spécifiée.
+          schema:
+            type: string
+            format: date
+          example: "2023-01-01"
+        - name: filter[canceled_since_after]
+          in: query
+          description: Filtre par date d'annulation après la date spécifiée.
+          schema:
+            type: string
+            format: date
+          example: "2023-01-01"
+        - name: filter[expired]
+          in: query
+          description: Filtre par abonnements expirés.
+          schema:
+            type: boolean
+          example: false
+        - name: filter[in_grace_period]
+          in: query
+          description: Filtre par abonnements en période de grâce.
+          schema:
+            type: boolean
+          example: false
+        - name: filter[engaged_before]
+          in: query
+          description: Filtre par date d'engagement avant la date spécifiée.
+          schema:
+            type: string
+            format: date
+          example: "2023-01-01"
+        - name: filter[engaged_after]
+          in: query
+          description: Filtre par date d'engagement après la date spécifiée.
+          schema:
+            type: string
+            format: date
+          example: "2023-01-01"
+        - name: filter[next_billing_before]
+          in: query
+          description: Filtre par date de prochaine facturation avant la date spécifiée.
+          schema:
+            type: string
+            format: date
+          example: "2023-01-01"
+        - name: filter[next_billing_after]
+          in: query
+          description: Filtre par date de prochaine facturation après la date spécifiée.
+          schema:
+            type: string
+            format: date
+          example: "2023-01-01"
+        - name: filter[end_date_before]
+          in: query
+          description: Filtre par date de fin d'abonnement avant la date spécifiée.
+          schema:
+            type: string
+            format: date
+          example: "2023-01-01"
+        - name: filter[end_date_after]
+          in: query
+          description: Filtre par date de fin d'abonnement après la date spécifiée.
+          schema:
+            type: string
+            format: date
+          example: "2023-01-01"
+        - name: filter[subscriptions_by_email]
+          in: query
+          description: Filtre par adresse e-mail.
+          schema:
+            type: string
+            format: email
+          example: "user@example.com"
+        - name: filter[plan_id]
+          in: query
+          description: Filtre par ID (numérique) du plan, correspondance exacte.
+          schema:
+            type: string
+            maxLength: 255
+          example: "12"
+        - name: filter[customer_id]
+          in: query
+          description: Filtre par ID de client.
+          schema:
+            type: string
+            maxLength: 255
+          example: "550e8400-e29b-41d4-a716-446655440000"
+        - name: filter[interval]
+          in: query
+          description: Filtre par intervalle de facturation (correspondance partielle, insensible à la casse).
+          schema:
+            type: string
+          example: "month"
+        - name: filter[interval_count]
+          in: query
+          description: Filtre par nombre d'intervalles (correspondance exacte).
+          schema:
+            type: integer
+          example: 1
+      responses:
+        '200':
+          description: Comptes des abonnements
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      count:
+                        type: integer
+                        description: Abonnements retenus par les filtres
+                      active:
+                        type: integer
+                        description: Parmi eux, les actifs (pauses comprises)
+                      paused:
+                        type: integer
+                        description: Parmi eux, les actifs en pause
+        '400':
+          description: Filtre inconnu
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorMessage"
+        '401':
+          description: Jeton absent ou invalide
+        '422':
+          description: Valeur de filtre au mauvais format
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationError"
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /subscriptions/forecast:
+    get:
+      operationId: getSubscriptionsForecast
+      summary: Renouvellements prévus, par devise et par jour
+      description: |
+        Renouvellements prévus des abonnements actifs du site (date de prochain prélèvement), en une seule réponse, sans pagination, au format de `GET /orders/summary` : un total par devise (`data.currencies[]`), chacun avec un groupe par jour de prélèvement à l'heure de Paris (`groups[]`, clé `AAAA-MM-JJ`, triés). Un jour sans renouvellement n'a pas de groupe.
+
+        Période : `filter[next_billing_after]` (incluse, aujourd'hui à minuit de Paris par défaut) à `filter[next_billing_before]` (incluse, la dernière seconde du septième jour de Paris par défaut), 62 jours au plus. Ces deux filtres ont exactement le sens et le format de ceux de `GET /subscriptions` (date seule, instant ISO 8601 ou timestamp Unix lu à la seconde, voir « Dates »). Les autres filtres sont aussi ceux de `GET /subscriptions`.
+
+        `count` compte les renouvellements à prélever ; les abonnements en pause sont comptés à part dans `paused` et ne sont pas prélevés. `estimated_amount` est une estimation TTC : pour chaque abonnement, le montant de son dernier paiement (port compris), sa remise rajoutée, puis le coupon prévu pour son prochain renouvellement appliqué (pourcentage ou montant fixe, sur le port seulement si le coupon l'inclut). Le montant réel se calcule au prélèvement (prix du jour, options, port, restrictions du coupon). `without_amount` compte les abonnements sans paiement connu, inclus dans `count` mais pas dans le montant.
+      tags:
+        - subscriptions
+      security:
+        - bearerAuth: [ ]
+      parameters:
+        - name: filter[next_billing_after]
+          in: query
+          description: Prochain prélèvement à partir de cet instant (inclus), aujourd'hui à minuit de Paris par défaut
+          schema:
+            type: string
+          example: "1797375600"
+        - name: filter[next_billing_before]
+          in: query
+          description: Prochain prélèvement jusqu'à cet instant (inclus), sept jours de Paris après le début par défaut
+          schema:
+            type: string
+          example: "1797980399"
+        - name: filter[plan_id]
+          in: query
+          description: ID (numérique) du plan, correspondance exacte
+          schema:
+            type: string
+            maxLength: 255
+        - name: filter[customer_id]
+          in: query
+          description: ID du client
+          schema:
+            type: string
+            maxLength: 255
+        - name: filter[interval]
+          in: query
+          description: Intervalle de facturation (correspondance partielle, insensible à la casse)
+          schema:
+            type: string
+            maxLength: 50
+        - name: filter[interval_count]
+          in: query
+          description: Nombre d'intervalles (correspondance exacte)
+          schema:
+            type: integer
+        - name: filter[created_at_after]
+          in: query
+          description: Abonnements créés à partir de cet instant
+          schema:
+            type: string
+        - name: filter[created_at_before]
+          in: query
+          description: Abonnements créés avant cette date (exclue)
+          schema:
+            type: string
+        - name: filter[engaged_after]
+          in: query
+          description: Date d'engagement à partir de cet instant
+          schema:
+            type: string
+        - name: filter[engaged_before]
+          in: query
+          description: Date d'engagement jusqu'à cet instant (inclus)
+          schema:
+            type: string
+        - name: filter[end_date_after]
+          in: query
+          description: Date de fin à partir de cet instant
+          schema:
+            type: string
+        - name: filter[end_date_before]
+          in: query
+          description: Date de fin jusqu'à cet instant (inclus)
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Totaux par devise (liste vide sans renouvellement), groupes par jour
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      currencies:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            currency:
+                              type: string
+                              example: EUR
+                            count:
+                              type: integer
+                              description: Renouvellements à prélever (hors pause)
+                            without_amount:
+                              type: integer
+                              description: Parmi eux, abonnements sans paiement connu, comptés sans montant
+                            estimated_amount:
+                              type: number
+                              description: Montant estimé TTC
+                            paused:
+                              type: integer
+                              description: Abonnements en pause à cette date, non prélevés
+                            groups:
+                              type: array
+                              description: Un groupe par jour de prélèvement (heure de Paris), trié par clé
+                              items:
+                                type: object
+                                properties:
+                                  key:
+                                    type: string
+                                    description: Jour (AAAA-MM-JJ, heure de Paris)
+                                  count:
+                                    type: integer
+                                  without_amount:
+                                    type: integer
+                                  estimated_amount:
+                                    type: number
+                                  paused:
+                                    type: integer
+        '400':
+          description: Filtre inconnu
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorMessage"
+        '401':
+          description: Jeton absent ou invalide
+        '422':
+          description: Valeur de filtre au mauvais format, fin avant le début ou période de plus de 62 jours
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationError"
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /orders/payment-failures:
+    get:
+      operationId: listPaymentFailures
+      summary: Commandes dont un paiement a été refusé
+      description: |
+        Une ligne par commande dont au moins une transaction a été refusée sur la période, la plus récemment refusée d'abord, paginée comme les autres listes (voir « Pagination » : `per_page` de 1 à 100, ramené à 100 au-delà ; enveloppe `links` et `meta`). `filter[refused_after]` est obligatoire ; la période couvre 366 jours au plus jusqu'à `filter[refused_before]` (maintenant sans lui).
+
+        `amount` est le montant TTC demandé au dernier refus de la période (celui de la transaction refusée) : une commande non payée n'a pas encore de `total_paid`. `refusals` compte les refus de la période. `state` donne l'état actuel : `pending` (encore à payer, relance possible), `recovered` (payée ensuite), `closed` (abandonnée ou annulée). `meta.totals` donne, pour toute la période et quel que soit `filter[state]`, le nombre de commandes (`count`) et le montant par état et par devise. Sans `filter[state]`, tous les états.
+
+        `filter[refused_after]` (borne incluse) et `filter[refused_before]` (borne exclue) acceptent une date seule, un instant ISO 8601 avec décalage ou un timestamp Unix ; ils sont lus à l'instant. Le lien de paiement n'est jamais rendu : `payment_link_available` indique seulement qu'il existe.
+      tags:
+        - orders
+      security:
+        - bearerAuth: [ ]
+      parameters:
+        - name: filter[refused_after]
+          in: query
+          required: true
+          description: Début de la période des refus (incluse)
+          schema:
+            type: string
+          example: "2026-12-01"
+        - name: filter[refused_before]
+          in: query
+          description: Fin de la période des refus (exclue)
+          schema:
+            type: string
+          example: "2026-12-16"
+        - name: filter[source]
+          in: query
+          description: Source de la commande, une ou plusieurs valeurs séparées par des virgules (renew,retry pour les renouvellements)
+          schema:
+            type: string
+          example: "renew,retry"
+        - name: filter[state]
+          in: query
+          description: État actuel ; sans ce filtre, tous les états
+          schema:
+            type: string
+            enum:
+              - pending
+              - recovered
+              - closed
+        - name: per_page
+          in: query
+          description: Taille de la page, 20 par défaut, ramenée à 100 au-delà
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        '200':
+          description: Commandes refusées et totaux
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        order_id:
+                          type: integer
+                        subscription_uuid:
+                          type: [string, "null"]
+                        user_uuid:
+                          type: string
+                        first_name:
+                          type: [string, "null"]
+                        last_name:
+                          type: [string, "null"]
+                        email:
+                          type: string
+                        source:
+                          type: string
+                        order_status:
+                          type: string
+                        state:
+                          type: string
+                          enum: [pending, recovered, closed]
+                        currency:
+                          type: string
+                          example: EUR
+                        amount:
+                          type: number
+                          format: float
+                        refusals:
+                          type: integer
+                        last_refused_at:
+                          type: string
+                        failure_code:
+                          type: [string, "null"]
+                        failure_message:
+                          type: [string, "null"]
+                        next_try:
+                          type: [string, "null"]
+                        payment_link_available:
+                          type: boolean
+                  links:
+                    type: object
+                    properties:
+                      first:
+                        type: string
+                      last:
+                        type: string
+                      prev:
+                        type: [string, "null"]
+                      next:
+                        type: [string, "null"]
+                  meta:
+                    allOf:
+                      - $ref: '#/components/schemas/PaginationMeta'
+                      - type: object
+                        properties:
+                          totals:
+                            type: array
+                            items:
+                              type: object
+                              properties:
+                                state:
+                                  type: string
+                                  enum: [pending, recovered, closed]
+                                currency:
+                                  type: string
+                                count:
+                                  type: integer
+                                  description: Nombre de commandes
+                                amount:
+                                  type: number
+                                  format: float
+        '400':
+          description: Filtre inconnu
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorMessage"
+        '401':
+          description: Jeton absent ou invalide
+        '422':
+          description: Filtre au mauvais format, début de période absent ou période de plus de 366 jours
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationError"
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /orders/summary:
+    get:
+      operationId: getOrdersSummary
+      summary: Totaux des commandes, par devise
+      description: |
+        Nombre de commandes, montant payé TTC, taxe, montant hors taxes et montant remboursé, en une seule réponse, sans pagination. Un total par devise de commande, jamais de conversion. Filtres : `filter[status]`, `filter[source]`, `filter[subscription_uuid]`, `filter[created_at_after]` et `filter[created_at_before]`, avec le sens qu'ils ont sur `GET /orders` (`status` et `source` y acceptent aussi plusieurs valeurs séparées par des virgules), plus `filter[paid_after]` et `filter[paid_before]`, propres aux totaux. Tout autre filtre répond `400`.
+
+        Avec `filter[paid_after]` ou `filter[paid_before]`, une commande est datée à son paiement (sa première transaction payée) et seules les commandes payées comptent ; `refunded` est le montant remboursé de ses transactions payées. Exemple, revenu des renouvellements des 30 derniers jours : `filter[status]=completed&filter[source]=renew,retry&filter[paid_after]=…&filter[paid_before]=…`.
+
+        Une borne de début est obligatoire, `filter[created_at_after]` ou `filter[paid_after]`, et chaque période couvre 366 jours au plus jusqu'à sa borne de fin (maintenant sans elle).
+
+        Les bornes `_after` acceptent une date seule, un instant ISO 8601 avec décalage ou un timestamp Unix, incluses. Les bornes `_before` sont exclues : `paid_before` lit l'instant, `created_at_before` ne retient que la date (minuit UTC) d'une date ou d'un instant ISO 8601, comme sur les autres routes ; un timestamp Unix est lu à la seconde partout. `group_by=day` regroupe par jour de paiement (ou de création sans filtre de paiement), à l'heure de Paris ; `group_by=source` par source de commande.
+      tags:
+        - orders
+      security:
+        - bearerAuth: [ ]
+      parameters:
+        - name: filter[status]
+          in: query
+          description: Statut, une ou plusieurs valeurs séparées par des virgules (canceled, completed, failed, in_creation, in_process, pending, need_action, withdrawal_requested)
+          schema:
+            type: string
+          example: "completed"
+        - name: filter[source]
+          in: query
+          description: Source de la commande, une ou plusieurs valeurs séparées par des virgules (utm, referral, regain, retry, renew, backend, unsub_voucher, unsub_postpone, reactivation_offer, followup, gift_conversion)
+          schema:
+            type: string
+          example: "renew,retry"
+        - name: filter[subscription_uuid]
+          in: query
+          description: Commandes d'un abonnement
+          schema:
+            type: string
+            maxLength: 255
+        - name: filter[created_at_after]
+          in: query
+          description: Commandes créées à partir de cet instant
+          schema:
+            type: string
+            format: date-time
+        - name: filter[created_at_before]
+          in: query
+          description: Commandes créées avant cet instant (exclu)
+          schema:
+            type: string
+            format: date-time
+        - name: filter[paid_after]
+          in: query
+          description: Commandes payées à partir de cet instant (date de la première transaction payée)
+          schema:
+            type: string
+            format: date-time
+          example: "2026-11-16T00:00:00+01:00"
+        - name: filter[paid_before]
+          in: query
+          description: Commandes payées avant cet instant (exclu)
+          schema:
+            type: string
+            format: date-time
+          example: "2026-12-16T00:00:00+01:00"
+        - name: group_by
+          in: query
+          description: Regroupement facultatif dans chaque devise
+          schema:
+            type: string
+            enum:
+              - day
+              - source
+      responses:
+        200:
+          description: Totaux par devise (liste vide sans commande)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      currencies:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            currency:
+                              type: string
+                              example: "EUR"
+                            count:
+                              type: integer
+                            total_paid:
+                              type: number
+                              description: Montant payé TTC, port compris, remises déduites
+                            total_tax_paid:
+                              type: number
+                            total_net_paid:
+                              type: number
+                              description: Montant hors taxes (total_paid moins total_tax_paid)
+                            refunded:
+                              type: number
+                              description: Montant remboursé, à déduire pour un revenu net
+                            groups:
+                              type: array
+                              description: Présent avec group_by, trié par clé
+                              items:
+                                type: object
+                                properties:
+                                  key:
+                                    type: string
+                                    description: Jour (AAAA-MM-JJ, heure de Paris) ou source
+                                  count:
+                                    type: integer
+                                  total_paid:
+                                    type: number
+                                  total_tax_paid:
+                                    type: number
+                                  total_net_paid:
+                                    type: number
+                                  refunded:
+                                    type: number
+        400:
+          description: Filtre inconnu
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorMessage"
+        401:
+          description: Authentification requise (jeton absent ou invalide)
+        422:
+          description: Filtre invalide (valeur de statut ou de source inconnue, date illisible, borne de début absente, période de plus de 366 jours)
         429:
           $ref: '#/components/responses/TooManyRequests'
   /orders/{id}:
@@ -4404,6 +5141,13 @@ components:
         status:
           type: string
           description: Statut de la commande
+        source:
+          type: [string, 'null']
+          description: Source de la commande (renew, retry, utm, referral, regain, backend, unsub_voucher, unsub_postpone, reactivation_offer, followup, gift_conversion)
+        currency:
+          type: string
+          description: Devise des montants de la commande (code ISO en majuscules)
+          example: EUR
         items:
           type: array
           description: Articles de la commande
@@ -5404,6 +6148,15 @@ components:
         active:
           type: boolean
           description: Indique si l'abonnement est actif.
+        canceled_at:
+          type: [string, 'null']
+          format: date-time
+          description: Date de l'arrêt de l'abonnement, null s'il est actif.
+        cancellation_reasons:
+          type: array
+          items:
+            type: string
+          description: Réponses choisies au questionnaire de résiliation (textes définis dans le panneau d'administration), vide pour un abonnement actif ou sans réponse.
         paused:
           type: boolean
           description: Indique si l'abonnement est en pause.
@@ -5583,6 +6336,13 @@ components:
         status:
           description: Statut de la commande
           type: string
+        source:
+          description: Source de la commande (renew, retry, utm, referral, regain, backend, unsub_voucher, unsub_postpone, reactivation_offer, followup, gift_conversion)
+          type: [string, 'null']
+        currency:
+          description: Devise des montants de la commande (code ISO en majuscules)
+          type: string
+          example: EUR
         created:
           description: Date de création de la commande
           type: string
