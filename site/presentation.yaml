@@ -10,6 +10,7 @@ title: API Ciklik v3
 tags:
   tenant: Site et installation
   products: Produits
+  coupons: Codes promo
   customers: Clients
   addresses: Adresses
   subscriptions: Abonnements
@@ -25,7 +26,7 @@ groups:
   - name: Compte
     tags: [tenant]
   - name: Catalogue
-    tags: [products]
+    tags: [products, coupons]
   - name: Clients et adresses
     tags: [customers, addresses]
   - name: Abonnements et livraisons
