@@ -1,13 +1,15 @@
-name: Build & Deploy Redoc Docs
+name: Build & Deploy API Docs
 
 on:
   push:
     branches: [ main, master ]
     paths:
       - 'openapi.yaml'
+      - 'site/**'
+      - 'scripts/build-site.mjs'
       - 'package.json'
+      - 'package-lock.json'
       - '.github/workflows/deploy.yml'
-      - 'dist/**'
   workflow_dispatch:
 
 jobs:
@@ -25,7 +27,8 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: 18
+          node-version: 22
+          cache: npm
 
       - name: Install deps
         run: npm ci
@@ -33,8 +36,8 @@ jobs:
       - name: Lint OpenAPI
         run: npm run lint
 
-      - name: Build docs
-        run: npm run build
+      - name: Build site
+        run: npm run build:site
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
